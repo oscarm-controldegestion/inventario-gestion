@@ -130,8 +130,8 @@ function pintarCuadre(){const{l,f,s}=resultado(),dias=new Set(l.flatMap(r=>r.fal
     const c=r.hoy==null?"Sin contar":"Contado "+nf(r.hoy)+" "+r.it[4];const d=r.dif;
     return`<div class="r"><div>${esc(r.it[3])}<small>${esc(t)}. ${esc(c)}</small></div><div class="d ${d&&p?(d<0?"neg":"pos"):""}">${d==null?"—":p?(d>0?"+":"")+nf(d):nf(-d)}<small>${d==null?"":p?(d?pl(d*r.it[5]):"Cuadra"):"usado"}</small></div></div>`}).join("")||'<p class="nota">Aún no hay conteos en esta área.</p>'}
 const recOK=()=>!!(PERFIL.adm||PERFIL.recetas||RECAREAS.includes(PERFIL.area));
-function pintar(){if(S.tab==="cuadre"||(S.tab==="rec"&&!recOK()))S.tab="hoy";const rb=$("tabs").querySelector('[data-t="rec"]');if(rb)rb.hidden=!recOK();for(const t of["hoy","contar","mov","fac","rec","cuadre"])$(t).hidden=S.tab!==t;$("areas").hidden=["hoy","fac","rec"].includes(S.tab);for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.t===S.tab);for(const b of $("areas").children)b.setAttribute("aria-pressed",b.dataset.a===S.area);
-  $("pdf").textContent={cuadre:"PDF del cuadre",hoy:"PDF de la revisión",fac:"PDF de las facturas",rec:"PDF de las recetas"}[S.tab]||"PDF del conteo";if(S.tab==="hoy")pintarHoy();if(S.tab==="fac")pintarFac();if(S.tab==="rec")pintarRec();if(S.tab==="contar")valores();if(S.tab==="mov")pintarMov();if(S.tab==="cuadre")pintarCuadre()}
+function pintar(){if(S.tab==="cuadre"||(S.tab==="rec"&&!recOK()))S.tab="hoy";if(S.tab==="hoy"&&!AZAR)S.tab="contar";const rb=$("tabs").querySelector('[data-t="rec"]');if(rb)rb.hidden=!recOK();const hb=$("tabs").querySelector('[data-t="hoy"]');if(hb)hb.hidden=!AZAR;for(const t of["hoy","contar","mov","fac","rec","cuadre"])$(t).hidden=S.tab!==t;$("areas").hidden=["hoy","fac","rec"].includes(S.tab);for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.t===S.tab);for(const b of $("areas").children)b.setAttribute("aria-pressed",b.dataset.a===S.area);
+  $("pdf").textContent={cuadre:"PDF del cuadre",hoy:"PDF de la revisión",fac:"PDF de las facturas",rec:"PDF de las recetas"}[S.tab]||"PDF del conteo";if(S.tab==="contar"&&conBase(S.area))$("pdf").textContent="PDF del pedido";if(S.tab==="hoy")pintarHoy();if(S.tab==="fac")pintarFac();if(S.tab==="rec")pintarRec();if(S.tab==="contar")valores();if(S.tab==="mov")pintarMov();if(S.tab==="cuadre")pintarCuadre()}
 const cab=()=>{const c=S.conteos[cid(S.fecha,S.area)];return fl(S.fecha)+(c?" · "+(c.resp||"sin nombre")+" · "+c.hora:"")};
 function filasConteo(){const q=S.conteos[cid(S.fecha,S.area)]?.q||{};return grupos(items(S.area)).map(([g,x])=>[g,x.filter(i=>q[i[0]]!=null).map(i=>[i[3],nf(q[i[0]]),i[4]]),x.filter(i=>q[i[0]]==null).length])}
 function hacerPDF(){if(["hoy","fac","rec"].includes(S.tab))return pdfExtra();const doc=new jspdf.jsPDF({unit:"mm",format:"letter"}),cu=S.tab==="cuadre";doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text((cu?"Cuadre ":conBase(S.area)?"Inventario y pedido ":"Conteo ")+AREAS[S.area]+" - "+NOMBRE+"",14,16);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(cab(),14,22);
@@ -148,7 +148,7 @@ function resumen(){if(["hoy","fac","rec"].includes(S.tab))return resumenExtra();
   else if(conBase(S.area)){const q=S.conteos[cid(S.fecha,S.area)]?.q||{};L[0]="*Pedido "+AREAS[S.area]+" · "+NOMBRE+"*";let n=0;for(const[g,x]of grupos(items(S.area))){const f=x.map(i=>[i,pedir(i[6],q[i[0]]??null)]).filter(z=>z[1]);if(f.length){L.push("*"+g+"*");for(const[i,p]of f){L.push(i[3]+": "+nf(p)+" "+i[4]);n++}L.push("")}}if(!n)L.push("Nada que pedir según lo contado.")}
   else for(const[g,x]of filasConteo())if(x.length){L.push("*"+g+"*");for(const r of x)L.push(r[0]+": "+r[1]+" "+r[2]);L.push("")}return L.join("\n").trim()}
 /* Revisión del día: 4 productos al azar, los mismos en todos los teléfonos. Los más vendidos salen más seguido y no se repiten en 6 días. */
-let PESO={},RECAREAS=["coc","past"];
+let PESO={},RECAREAS=["coc","past"],AZAR=true;
 let POOL=[],ELEG={};const INI="2026-12-23";
 const azar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function elegidos(f){if(ELEG[f])return ELEG[f];const antes=new Set(),d=new Date(f+"T12:00");
@@ -241,7 +241,7 @@ function pdfRecetas(){const doc=new jspdf.jsPDF({unit:"mm",format:"letter"});doc
     body:listaRec().map(([,x])=>[x.datos?.producto||x.producto||"Sin leer",x.datos?.rinde||x.rinde||"",x.tam||"",String((x.fotos||[]).length),x.fecha?fl(x.fecha):"",x.resp||"",EREC[x.estado]||EREC.pendiente])});
   return{doc,nombre:"Recetas "+S.fecha+".pdf"}}
 /* Catálogo del local (productos, áreas, equivalencias de Fudo): lo entrega la base al entrar */
-function aplicarCatalogo(c){CAT=c.cat||[];EQ=c.eq||{};PESO=c.pesos||{};AREAS=c.areas||{};AYUDA=c.ayuda||{};RECAREAS=c.recetas||["coc","past"];
+function aplicarCatalogo(c){CAT=c.cat||[];EQ=c.eq||{};PESO=c.pesos||{};AREAS=c.areas||{};AYUDA=c.ayuda||{};RECAREAS=c.recetas||["coc","past"];AZAR=c.azar!==false;
   POOL=CAT.filter(x=>x[0][0]==="p");if(c.pool==="vendidos"){const v=POOL.filter(x=>(PESO[x[0].slice(1)]||0)>0);if(v.length>=4)POOL=v}ELEG={};hoyF=null;if(!AREAS[S.area])S.area=Object.keys(AREAS)[0]||"";
   $("areas").innerHTML=Object.entries(AREAS).map(([k,v])=>`<button data-a="${esc(k)}">${esc(v)}</button>`).join("");
   $("todos").innerHTML=CAT.map(x=>`<option value="${esc(x[3])}">`).join("");
