@@ -1,0 +1,51 @@
+{
+  "inventario_diario": {
+    "usuarios": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      },
+      ".write": false
+    },
+    "locales": {
+      "$local": {
+        ".read": "auth != null && root.child('inventario_diario/usuarios/' + auth.uid + '/activo').val() === true && root.child('inventario_diario/usuarios/' + auth.uid + '/local').val() === $local",
+        "conteos": {
+          ".write": "auth != null && root.child('inventario_diario/usuarios/' + auth.uid + '/activo').val() === true && root.child('inventario_diario/usuarios/' + auth.uid + '/local').val() === $local"
+        },
+        "movs": {
+          ".write": "auth != null && root.child('inventario_diario/usuarios/' + auth.uid + '/activo').val() === true && root.child('inventario_diario/usuarios/' + auth.uid + '/local').val() === $local"
+        },
+        "extras": {
+          ".write": "auth != null && root.child('inventario_diario/usuarios/' + auth.uid + '/activo').val() === true && root.child('inventario_diario/usuarios/' + auth.uid + '/local').val() === $local"
+        },
+        "facturas": {
+          "$id": {
+            ".write": "auth != null && root.child('inventario_diario/usuarios/' + auth.uid + '/activo').val() === true && root.child('inventario_diario/usuarios/' + auth.uid + '/local').val() === $local",
+            ".validate": "newData.hasChildren(['fecha', 'fotos'])"
+          }
+        },
+        "recetas": {
+          "$id": {
+            ".write": "auth != null && root.child('inventario_diario/usuarios/' + auth.uid + '/activo').val() === true && root.child('inventario_diario/usuarios/' + auth.uid + '/local').val() === $local",
+            ".validate": "newData.hasChildren(['fecha', 'fotos'])"
+          }
+        },
+        "fotos": {
+          "$id": {
+            ".write": "auth != null && root.child('inventario_diario/usuarios/' + auth.uid + '/activo').val() === true && root.child('inventario_diario/usuarios/' + auth.uid + '/local').val() === $local && !data.exists()",
+            ".validate": "newData.child('d').isString() && newData.child('d').val().length < 3000000 && newData.child('d').val().beginsWith('data:image/')"
+          }
+        },
+        "ventas": {
+          ".write": false
+        },
+        "catalogo": {
+          ".write": false
+        },
+        "info": {
+          ".write": false
+        }
+      }
+    }
+  }
+}
