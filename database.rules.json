@@ -21,7 +21,7 @@
         "facturas": {
           "$id": {
             ".write": "auth != null && root.child('inventario_diario/usuarios/' + auth.uid + '/activo').val() === true && root.child('inventario_diario/usuarios/' + auth.uid + '/local').val() === $local",
-            ".validate": "newData.hasChildren(['fecha', 'fotos'])"
+            ".validate": "newData.hasChild('fecha') && (newData.hasChild('fotos') || (newData.child('rut').isString() && newData.child('folio').isString()))"
           }
         },
         "recetas": {
