@@ -23,6 +23,7 @@ button{cursor:pointer;font-weight:700;width:auto}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.seg.t{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}.seg.t button{font-size:14px;padding:6px 2px}@media(max-width:430px){.seg.t{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;border-bottom:1px solid var(--line);padding-block:10px}.fa small{display:block;color:var(--mut);font-size:14px}
 .est{align-self:start;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--soft);white-space:nowrap}.est.cargada{background:light-dark(#dcefd8,#1f3a26)}.est.duda{background:light-dark(#f6d5d1,#4a2420)}
+.est.leida{background:light-dark(#e3ecf7,#1f2a3a)}.dat{grid-column:1/-1}.dat table{width:100%;border-collapse:collapse;font-size:14px;margin-block:4px}.dat td{border-bottom:1px solid var(--line);padding:3px 4px;vertical-align:top}.dat td+td{text-align:right;white-space:nowrap}
 .th{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.th img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}.th img.big{width:100%;height:auto;cursor:zoom-out}
 .seg button{padding:6px 4px;font-size:15px;line-height:1.2}
 [aria-pressed=true]{background:var(--crust);color:light-dark(#fff,#1d130a);border-color:var(--crust)}
@@ -54,10 +55,10 @@ header .w{display:flex;justify-content:space-between;align-items:center;gap:8px}
 <h2>Anotado este día <span id="mtot"></span></h2><div id="mlista"></div></section>
 <section id="cuadre"><div class="k" id="kpi"></div><div id="cav"></div><div id="clista"></div></section>
 <section id="hoy"><p class="nota">Cada día la app elige 4 productos para contar al cierre. Cuenta todo lo que hay de cada uno, en vitrina y bodega, y pon 0 si no queda. El resultado sale cuando estén las ventas de Fudo del día.</p><div id="hlista"></div><div id="hres"></div></section>
-<section id="fac"><p class="nota">Saca foto solo de las facturas y guías que llegan a la Pastelería: una foto por hoja, derecha y con buena luz.</p>
+<section id="fac"><p class="nota">Saca foto solo de las facturas y guías que llegan a la Pastelería: una foto por hoja, derecha y con buena luz. Los datos se leen solos y aparecen aquí.</p>
 <div class="g"><div class="a"><label for="fp">Proveedor</label><input id="fp" list="provs" placeholder="Ej.: Agrosuper"></div><div><label for="fnum">N° de factura o guía</label><input id="fnum" inputmode="numeric"></div><div><label for="far">Dónde se guardó</label><select id="far"></select></div><div class="a"><label for="ffo">Fotos</label><input id="ffo" type="file" accept="image/*" multiple></div><div class="a"><label for="fno">Nota (opcional)</label><input id="fno" placeholder="Ej.: faltó una caja"></div><div class="a"><button class="p" id="fbt" style="width:100%">Guardar factura</button></div></div>
 <h2>Facturas de este día <span id="ftot"></span></h2><div id="flista"></div></section>
-<section id="rec"><p class="nota">Saca foto de las recetas de lo que se prepara aquí, con todas las cantidades, para calcular cuánto cuesta cada producto.</p>
+<section id="rec"><p class="nota">Saca foto de las recetas de lo que se prepara aquí, con todas las cantidades. Se leen solas y aquí aparece cuánto cuesta cada producto.</p>
 <div class="g"><div class="a"><label for="rprod">Producto</label><input id="rprod" list="todos" placeholder="Ej.: Torta tres leches"></div><div><label for="rrinde">Cuánto rinde</label><input id="rrinde" placeholder="Ej.: 2 bandejas o 24 unidades"></div><div><label for="rtam">Tamaño o peso (opcional)</label><input id="rtam" placeholder="Ej.: trozo de 120 g"></div><div class="a"><label for="rfo">Fotos</label><input id="rfo" type="file" accept="image/*" multiple></div><div class="a"><label for="rno">Nota (opcional)</label><input id="rno" placeholder="Ej.: la cobertura va aparte"></div><div class="a"><button class="p" id="rbt" style="width:100%">Guardar receta</button></div></div>
 <h2>Recetas guardadas <span id="rtot"></span></h2><div id="rlista"></div></section>
 </main>
@@ -365,7 +366,9 @@ function pintarHoy(){if(hoyF!==S.fecha)construirHoy();valoresHoy();resultadoHoy(
 $("hlista").oninput=e=>{const r=e.target.closest(".r");if(!r)return;if(!puede()){e.target.value="";return}const v=e.target.value===""?null:Math.max(0,Number(e.target.value));contar(r.dataset.i,v,r.dataset.a);r.classList.toggle("c",v!=null);resultadoHoy()};
 $("hlista").onclick=e=>{const d=Number(e.target.dataset.d);if(!d||!puede())return;const r=e.target.closest(".r"),i=r.querySelector("input");const v=Math.max(0,Math.round(((Number(i.value)||0)+d)*100)/100);i.value=v;contar(r.dataset.i,v,r.dataset.a);r.classList.add("c");resultadoHoy()};
 /* Facturas: la encargada sube las fotos de las facturas que llegan a la Pastelería; Claude las lee y las carga en Fudo */
-const EST={pendiente:"Pendiente de cargar",cargada:"Cargada en Fudo",duda:"Con dudas"};
+const EST={pendiente:"Pendiente de leer",leida:"Datos leídos",cargada:"Cargada en Fudo",duda:"Con dudas"};
+const tablaFac=x=>{const d=x.datos;if(!d)return"";return`<div class="dat"><small>${esc([d.tipo,d.folio?"N° "+d.folio:"",d.fecha?fl(d.fecha):"",d.rut?"RUT "+d.rut:""].filter(Boolean).join(" · "))}</small><table>${(d.lineas||[]).map(l=>`<tr><td>${esc(l.d)}</td><td>${esc(nf(Number(l.c)||0))} ${esc(l.u||"")}</td><td>${l.t!=null?esc(pl(Number(l.t))):""}</td></tr>`).join("")}</table><small>${esc([d.neto!=null?"Neto "+pl(Number(d.neto)):"",d.iva!=null?"IVA "+pl(Number(d.iva)):"",d.total!=null?"Total "+pl(Number(d.total)):""].filter(Boolean).join(" · "))}</small></div>`};
+const tablaRec=x=>{const d=x.datos;if(!d)return"";return`<div class="dat"><table>${(d.ingredientes||[]).map(l=>`<tr><td>${esc(l.d)}</td><td>${esc(nf(Number(l.c)||0))} ${esc(l.u||"")}</td><td>${l.costo!=null?esc(pl(Number(l.costo))):""}</td></tr>`).join("")}</table><small>${esc([d.costo_total!=null?"Costo de la receta "+pl(Number(d.costo_total)):"",d.costo_unidad!=null?"Costo por "+(d.unidad||"unidad")+" "+pl(Number(d.costo_unidad)):""].filter(Boolean).join(" · "))}</small></div>`};
 const FOTOS={};
 const aDato=b=>new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=mal;r.readAsDataURL(b)});
 async function subirFoto(b){const d=await aDato(b);if(d.length>2900000)throw Object.assign(new Error("pesada"),{code:"pesada"});const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await REF("fotos/"+id).set({d,f:S.fecha,t:Date.now()});FOTOS[id]=d;return id}
@@ -375,7 +378,7 @@ async function comprimir(f){let im;try{im=await createImageBitmap(f,{imageOrient
   c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(new Error("foto")),"image/jpeg",0.8))}
 function pintarFac(){const l=Object.entries(S.facturas).filter(([,x])=>x.fecha===S.fecha).sort((a,b)=>a[1].hora<b[1].hora?1:-1);
   $("ftot").textContent=l.length+(l.length===1?" factura":" facturas");
-  $("flista").innerHTML=l.map(([,x])=>`<div class="fa"><div><b>${esc(x.proveedor)}</b>${x.numero?" · N° "+esc(x.numero):""}<small>${esc([AREAS[x.area],x.hora,x.resp,x.nota].filter(Boolean).join(" · "))}</small>${x.obs?`<small>${esc(x.obs)}</small>`:""}</div><span class="est ${esc(x.estado||"pendiente")}">${esc(EST[x.estado]||EST.pendiente)}</span><div class="th">${(x.fotos||[]).map(f=>`<img data-foto="${esc(f)}" alt="Foto de la factura de ${esc(x.proveedor)}">`).join("")}</div></div>`).join("")||'<p class="nota">Todavía no hay facturas en este día.</p>';
+  $("flista").innerHTML=l.map(([,x])=>`<div class="fa"><div><b>${esc(x.proveedor)}</b>${x.numero?" · N° "+esc(x.numero):""}<small>${esc([AREAS[x.area],x.hora,x.resp,x.nota].filter(Boolean).join(" · "))}</small>${x.obs?`<small>${esc(x.obs)}</small>`:""}</div><span class="est ${esc(x.estado||"pendiente")}">${esc(EST[x.estado]||EST.pendiente)}</span>${tablaFac(x)}<div class="th">${(x.fotos||[]).map(f=>`<img data-foto="${esc(f)}" alt="Foto de la factura de ${esc(x.proveedor)}">`).join("")}</div></div>`).join("")||'<p class="nota">Todavía no hay facturas en este día.</p>';
   $("provs").innerHTML=[...new Set(Object.values(S.facturas).map(x=>x.proveedor).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");cargarFotos()}
 $("flista").onclick=e=>{if(e.target.tagName==="IMG")e.target.classList.toggle("big")};
 $("fbt").onclick=async()=>{if(!puede())return;const fotos=[...$("ffo").files],prov=$("fp").value.trim();
@@ -384,7 +387,7 @@ $("fbt").onclick=async()=>{if(!puede())return;const fotos=[...$("ffo").files],pr
   const b=$("fbt");b.disabled=true;b.textContent="Subiendo fotos…";
   try{const ids=[];for(const f of fotos)ids.push(await subirFoto(await comprimir(f)));
     guardar("facturas",Date.now().toString(36)+Math.random().toString(36).slice(2,6),{fecha:S.fecha,proveedor:prov,numero:$("fnum").value.trim(),area:$("far").value,fotos:ids,nota:$("fno").value.trim(),resp:$("resp").value.trim(),hora:hm(),estado:"pendiente"});
-    for(const k of["fp","fnum","fno","ffo"])$(k).value="";aviso("Factura guardada.")}
+    for(const k of["fp","fnum","fno","ffo"])$(k).value="";aviso("Factura guardada. Los datos aparecen aquí cuando se lea.")}
   catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":"No se pudo subir la foto. Revisa el internet e intenta de nuevo.")}
   finally{b.disabled=false;b.textContent="Guardar factura"}};
 /* PDF y resumen de la revisión del día y de las facturas */
@@ -401,10 +404,10 @@ function resumenExtra(){if(S.tab==="rec")return["*Recetas · Ricopan Pastelería
   else for(const x of Object.values(S.facturas).filter(x=>x.fecha===S.fecha))L.push(x.proveedor+(x.numero?" N° "+x.numero:"")+" · "+(AREAS[x.area]||"")+" · "+(EST[x.estado]||EST.pendiente));
   return L.join("\n").trim()}
 /* Recetas: fotos de las recetas para costear los productos terminados */
-const EREC={pendiente:"Pendiente de costear",costeada:"Costeada",duda:"Con dudas"};
+const EREC={pendiente:"Pendiente de leer",costeada:"Costeada",duda:"Con dudas"};
 const listaRec=()=>Object.entries(S.recetas).sort((a,b)=>((b[1].fecha||"")+(b[1].hora||"")).localeCompare((a[1].fecha||"")+(a[1].hora||"")));
 function pintarRec(){const l=listaRec();$("rtot").textContent=l.length+(l.length===1?" receta":" recetas");
-  $("rlista").innerHTML=l.map(([,x])=>`<div class="fa"><div><b>${esc(x.producto)}</b>${x.rinde?" · rinde "+esc(x.rinde):""}<small>${esc([x.fecha?fl(x.fecha):"",x.tam,x.resp,x.nota].filter(Boolean).join(" · "))}</small>${x.obs?`<small>${esc(x.obs)}</small>`:""}</div><span class="est ${x.estado==="costeada"?"cargada":esc(x.estado||"pendiente")}">${esc(EREC[x.estado]||EREC.pendiente)}</span><div class="th">${(x.fotos||[]).map(f=>`<img data-foto="${esc(f)}" alt="Foto de la receta de ${esc(x.producto)}">`).join("")}</div></div>`).join("")||'<p class="nota">Todavía no hay recetas.</p>';
+  $("rlista").innerHTML=l.map(([,x])=>`<div class="fa"><div><b>${esc(x.producto)}</b>${x.rinde?" · rinde "+esc(x.rinde):""}<small>${esc([x.fecha?fl(x.fecha):"",x.tam,x.resp,x.nota].filter(Boolean).join(" · "))}</small>${x.obs?`<small>${esc(x.obs)}</small>`:""}</div><span class="est ${x.estado==="costeada"?"cargada":esc(x.estado||"pendiente")}">${esc(EREC[x.estado]||EREC.pendiente)}</span>${tablaRec(x)}<div class="th">${(x.fotos||[]).map(f=>`<img data-foto="${esc(f)}" alt="Foto de la receta de ${esc(x.producto)}">`).join("")}</div></div>`).join("")||'<p class="nota">Todavía no hay recetas.</p>';
   cargarFotos($("rlista"))}
 $("rlista").onclick=e=>{if(e.target.tagName==="IMG")e.target.classList.toggle("big")};
 $("rbt").onclick=async()=>{if(!puede())return;const fotos=[...$("rfo").files],prod=$("rprod").value.trim();
@@ -413,7 +416,7 @@ $("rbt").onclick=async()=>{if(!puede())return;const fotos=[...$("rfo").files],pr
   const b=$("rbt");b.disabled=true;b.textContent="Subiendo fotos…";
   try{const ids=[];for(const f of fotos)ids.push(await subirFoto(await comprimir(f)));
     guardar("recetas",Date.now().toString(36)+Math.random().toString(36).slice(2,6),{fecha:S.fecha,producto:prod,rinde:$("rrinde").value.trim(),tam:$("rtam").value.trim(),fotos:ids,nota:$("rno").value.trim(),resp:$("resp").value.trim(),hora:hm(),estado:"pendiente"});
-    for(const k of["rprod","rrinde","rtam","rno","rfo"])$(k).value="";aviso("Receta guardada.")}
+    for(const k of["rprod","rrinde","rtam","rno","rfo"])$(k).value="";aviso("Receta guardada. El costo aparece aquí cuando se lea.")}
   catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":"No se pudo subir la foto. Revisa el internet e intenta de nuevo.")}
   finally{b.disabled=false;b.textContent="Guardar receta"}};
 function pdfRecetas(){const doc=new jspdf.jsPDF({unit:"mm",format:"letter"});doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Recetas - Ricopan Pastelería",14,16);
