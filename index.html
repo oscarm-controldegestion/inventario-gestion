@@ -172,8 +172,15 @@ const aDato=b=>new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok(r
 async function subirFoto(b){const d=await aDato(b);if(d.length>2900000)throw Object.assign(new Error("pesada"),{code:"pesada"});const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await REF("fotos/"+id).set({d,f:S.fecha,t:Date.now()});FOTOS[id]=d;return id}
 function cargarFotos(cont=$("flista")){for(const im of cont.querySelectorAll("img[data-foto]:not([src])")){const id=im.dataset.foto;if(FOTOS[id]){im.src=FOTOS[id];continue}if(db)REF("fotos/"+id+"/d").once("value").then(s=>{const v=s.val();if(v){FOTOS[id]=v;im.src=v}else im.replaceWith(Object.assign(document.createElement("small"),{textContent:"Foto guardada en el PC"}))},()=>{})}}
 $("far").innerHTML=Object.entries(AREAS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("far").value="past";
-async function comprimir(f){let im;try{im=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){return f}const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
-  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(new Error("foto")),"image/jpeg",0.8))}
+async function abrirFoto(f){try{return await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){}
+  try{return await new Promise((ok,mal)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>mal(new Error("foto"));im.src=URL.createObjectURL(f)})}catch(e){}
+  try{return await createImageBitmap(f)}catch(e){}
+  throw Object.assign(new Error("formato"),{code:"formato"})}
+async function comprimir(f){const im=await abrirFoto(f),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;
+  if(!w||!h)throw Object.assign(new Error("formato"),{code:"formato"});
+  for(const[l,q]of[[1600,.8],[1280,.7],[1024,.6],[800,.5]]){const k=Math.min(1,l/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);const b=await new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(new Error("foto")),"image/jpeg",q));if(b.size<2000000)return b}
+  throw Object.assign(new Error("pesada"),{code:"pesada"})}
 function pintarFac(){const l=Object.entries(S.facturas).filter(([,x])=>x.fecha===S.fecha).sort((a,b)=>a[1].hora<b[1].hora?1:-1);
   $("ftot").textContent=l.length+(l.length===1?" factura":" facturas");
   $("flista").innerHTML=l.map(([,x])=>`<div class="fa"><div><b>${esc(x.datos?.proveedor||x.proveedor||"Factura (se lee de la foto)")}</b>${(x.datos?.folio||x.numero)?" · N° "+esc(x.datos?.folio||x.numero):""}<small>${esc([AREAS[x.area],x.hora,x.resp,x.nota].filter(Boolean).join(" · "))}</small>${x.obs?`<small>${esc(x.obs)}</small>`:""}</div><span class="est ${esc(x.estado||"pendiente")}">${esc(EST[x.estado]||EST.pendiente)}</span>${tablaFac(x)}<div class="th">${(x.fotos||[]).map(f=>`<img data-foto="${esc(f)}" alt="Foto de la factura de ${esc(x.proveedor)}">`).join("")}</div></div>`).join("")||'<p class="nota">Todavía no hay facturas en este día.</p>';
@@ -186,7 +193,7 @@ $("fbt").onclick=async()=>{if(!puede())return;const fotos=[...$("ffo").files];
   try{const ids=[];for(const f of fotos)ids.push(await subirFoto(await comprimir(f)));
     guardar("facturas",Date.now().toString(36)+Math.random().toString(36).slice(2,6),{fecha:S.fecha,area:$("far").value,fotos:ids,nota:$("fno").value.trim(),resp:$("resp").value.trim(),hora:hm(),estado:"pendiente"});
     for(const k of["fno","ffo"])$(k).value="";aviso("Factura guardada. Los datos aparecen aquí cuando se lea.")}
-  catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":"No se pudo subir la foto. Revisa el internet e intenta de nuevo.")}
+  catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":e?.code==="formato"?"Este teléfono no pudo abrir la foto: sácala con la cámara desde el botón de la app.":"No se pudo subir la foto ("+(e?.code||e?.message||"error")+"). Revisa el internet e intenta de nuevo.")}
   finally{b.disabled=false;b.textContent="Guardar factura"}};
 /* PDF y resumen de la revisión del día y de las facturas */
 function pdfExtra(){if(S.tab==="rec")return pdfRecetas();const doc=new jspdf.jsPDF({unit:"mm",format:"letter"}),h=S.tab==="hoy";doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text((h?"Revisión del día":"Facturas recibidas")+" - "+NOMBRE+"",14,16);
@@ -215,7 +222,7 @@ $("rbt").onclick=async()=>{if(!puede())return;const fotos=[...$("rfo").files],pr
   try{const ids=[];for(const f of fotos)ids.push(await subirFoto(await comprimir(f)));
     guardar("recetas",Date.now().toString(36)+Math.random().toString(36).slice(2,6),{fecha:S.fecha,producto:prod,rinde:$("rrinde").value.trim(),tam:$("rtam").value.trim(),fotos:ids,nota:$("rno").value.trim(),resp:$("resp").value.trim(),hora:hm(),estado:"pendiente"});
     for(const k of["rprod","rrinde","rtam","rno","rfo"])$(k).value="";aviso("Receta guardada. El costo aparece aquí cuando se lea.")}
-  catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":"No se pudo subir la foto. Revisa el internet e intenta de nuevo.")}
+  catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":e?.code==="formato"?"Este teléfono no pudo abrir la foto: sácala con la cámara desde el botón de la app.":"No se pudo subir la foto ("+(e?.code||e?.message||"error")+"). Revisa el internet e intenta de nuevo.")}
   finally{b.disabled=false;b.textContent="Guardar receta"}};
 function pdfRecetas(){const doc=new jspdf.jsPDF({unit:"mm",format:"letter"});doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Recetas - "+NOMBRE+"",14,16);
   doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("Al "+fl(S.fecha),14,22);
