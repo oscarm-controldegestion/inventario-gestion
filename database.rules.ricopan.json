@@ -1,0 +1,38 @@
+{
+  "ricopan_inventario": {
+    ".read": "auth != null && root.child('ricopan_inventario/usuarios/' + auth.uid).child('activo').val() === true",
+    "conteos": {
+      ".write": "auth != null && root.child('ricopan_inventario/usuarios/' + auth.uid).child('activo').val() === true"
+    },
+    "movs": {
+      ".write": "auth != null && root.child('ricopan_inventario/usuarios/' + auth.uid).child('activo').val() === true"
+    },
+    "extras": {
+      ".write": "auth != null && root.child('ricopan_inventario/usuarios/' + auth.uid).child('activo').val() === true"
+    },
+    "facturas": {
+      "$id": {
+        ".write": "auth != null && root.child('ricopan_inventario/usuarios/' + auth.uid).child('activo').val() === true",
+        ".validate": "newData.hasChildren(['fecha', 'proveedor', 'fotos'])"
+      }
+    },
+    "fotos": {
+      "$id": {
+        ".write": "auth != null && root.child('ricopan_inventario/usuarios/' + auth.uid).child('activo').val() === true && !data.exists()",
+        ".validate": "newData.child('d').isString() && newData.child('d').val().length < 3000000 && newData.child('d').val().beginsWith('data:image/')"
+      }
+    },
+    "ventas": {
+      ".write": false
+    },
+    "usuarios": {
+      ".write": false
+    },
+    "recetas": {
+      "$id": {
+        ".write": "auth != null && root.child('ricopan_inventario/usuarios/' + auth.uid).child('activo').val() === true",
+        ".validate": "newData.hasChildren(['fecha', 'producto', 'fotos'])"
+      }
+    }
+  }
+}

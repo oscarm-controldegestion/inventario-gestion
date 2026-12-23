@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Inventario Ricopan</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f1,#141714);--paper:light-dark(#fff,#1d211d);--ink:light-dark(#1f2420,#eef0ea);--mut:light-dark(#5a6159,#a6ada2);--line:light-dark(#dcdfd6,#323831);--crust:light-dark(#8c4a14,#e3a066);--soft:light-dark(#f3e6d8,#3a2a1c);--bad:light-dark(#b3261e,#ff9d92);--ok:light-dark(#1f7a45,#6fd398)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:680px;margin:0 auto;padding-inline:16px}
+header{background:var(--crust);color:light-dark(#fff,#1d130a);padding-block:16px}
+h1{font-size:26px;line-height:1.1;margin:0}header p{margin:4px 0 0;font-size:14px}
+main{padding-block:16px 170px}
+h2{font-size:18px;margin:24px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;gap:8px}
+h2 span{font-size:14px;font-weight:400;color:var(--mut)}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+input,select,button{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--paper);padding:8px 12px;width:100%}
+button{cursor:pointer;font-weight:700;width:auto}
+:focus-visible{outline:3px solid var(--crust);outline-offset:2px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.g .a{grid-column:1/-1}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.seg.t{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}.seg.t button{font-size:14px;padding:6px 2px}@media(max-width:430px){.seg.t{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;border-bottom:1px solid var(--line);padding-block:10px}.fa small{display:block;color:var(--mut);font-size:14px}
+.est{align-self:start;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--soft);white-space:nowrap}.est.cargada{background:light-dark(#dcefd8,#1f3a26)}.est.duda{background:light-dark(#f6d5d1,#4a2420)}
+.th{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.th img{width:72px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}.th img.big{width:100%;height:auto;cursor:zoom-out}
+.seg button{padding:6px 4px;font-size:15px;line-height:1.2}
+[aria-pressed=true]{background:var(--crust);color:light-dark(#fff,#1d130a);border-color:var(--crust)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-block:8px}
+.r small,.nota{color:var(--mut);font-size:14px}.r small{display:block}
+.q{display:grid;grid-template-columns:44px 76px 44px;gap:4px}.q input{text-align:center;padding:4px;font-weight:700}.q button{padding:0;font-size:20px}
+.r.c .q input{border-color:var(--ok);border-width:2px}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}.k b{display:block;font-size:24px;line-height:1.15}.k span{font-size:14px;color:var(--mut)}
+.neg{color:var(--bad)}.pos{color:var(--ok)}.d{text-align:right;font-weight:700;font-size:20px}.d small{font-weight:400}
+.av{background:var(--soft);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:15px}
+footer{position:fixed;inset:auto 0 0;background:var(--paper);border-top:1px solid var(--line);padding-block:10px}
+footer .w{display:flex;flex-wrap:wrap;gap:8px}footer button{flex:1 1 130px}.p{background:var(--crust);color:light-dark(#fff,#1d130a);border-color:var(--crust)}
+#msg{width:100%;margin:0;font-size:14px;min-height:20px}[hidden]{display:none!important}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sal{background:transparent;color:inherit;border-color:currentColor;min-height:36px;padding:4px 12px;font-size:14px}
+#login{max-width:440px;margin:24px auto;padding-inline:16px}#login .g{grid-template-columns:1fr}
+</style></head><body>
+<header><div class="w"><div><h1>Inventario Ricopan Pastelería</h1><p id="estado">Conectando…</p></div><button id="salir" class="sal" hidden>Salir</button></div></header>
+<section id="login" hidden><h2>Entrar</h2><p class="nota">Escribe tu usuario y tu clave. Si la olvidaste, pídele a Oscar una nueva.</p><div class="g"><div><label for="lusuario">Usuario</label><input id="lusuario" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ej.: past01"></div><div><label for="lclave">Clave</label><input id="lclave" type="password" inputmode="numeric" autocomplete="current-password"></div><div><button class="p" id="lentrar" style="width:100%">Entrar</button></div></div><p class="nota" id="lmsg" role="status"></p></section>
+<main class="w" id="app" hidden>
+<div class="seg t" id="tabs"><button data-t="hoy">Hoy</button><button data-t="contar">Contar</button><button data-t="mov">Entradas</button><button data-t="fac">Facturas</button><button data-t="rec">Recetas</button><button data-t="cuadre">Cuadre</button></div>
+<div class="seg" id="areas"></div>
+<div class="g"><div><label for="fecha">Fecha</label><input id="fecha" type="date"></div><div><label for="resp">Tu nombre</label><input id="resp" placeholder="Nombre"></div></div>
+<section id="contar"><div class="g"><div class="a"><label for="bus">Buscar producto</label><input id="bus" type="search" placeholder="Ej.: empanada"></div></div>
+<p class="nota" id="ayuda"></p><div id="lista"></div>
+<h2>Agregar un producto que falta</h2><div class="g"><div class="a"><label for="xn">Nombre</label><input id="xn" list="todos"></div><div><label for="xu">Unidad</label><select id="xu"><option>un</option><option>kg</option><option>L</option><option>caja</option><option>bolsa</option></select></div><div style="align-self:end"><button id="xb" style="width:100%">Agregar</button></div></div></section>
+<section id="mov"><p class="nota">Anota lo que entra a esta área y lo que sale sin venderse. Las ventas no se anotan: vienen de Fudo.</p>
+<div class="g"><div class="a"><label for="mp">Producto</label><select id="mp"></select></div><div><label for="mt">Qué pasó</label><select id="mt"><option value="entra">Entró (producción o compra)</option><option value="merma">Merma o vencido</option><option value="interno">Consumo interno</option><option value="local">Salió a otro local</option></select></div><div><label for="mc">Cantidad</label><input id="mc" type="number" inputmode="decimal" min="0" step="any"></div><div class="a"><label for="mn">Nota (opcional)</label><input id="mn"></div><div class="a"><button class="p" id="mb" style="width:100%">Anotar</button></div></div>
+<h2>Anotado este día <span id="mtot"></span></h2><div id="mlista"></div></section>
+<section id="cuadre"><div class="k" id="kpi"></div><div id="cav"></div><div id="clista"></div></section>
+<section id="hoy"><p class="nota">Cada día la app elige 4 productos para contar al cierre. Cuenta todo lo que hay de cada uno, en vitrina y bodega, y pon 0 si no queda. El resultado sale cuando estén las ventas de Fudo del día.</p><div id="hlista"></div><div id="hres"></div></section>
+<section id="fac"><p class="nota">Saca foto solo de las facturas y guías que llegan a la Pastelería: una foto por hoja, derecha y con buena luz.</p>
+<div class="g"><div class="a"><label for="fp">Proveedor</label><input id="fp" list="provs" placeholder="Ej.: Agrosuper"></div><div><label for="fnum">N° de factura o guía</label><input id="fnum" inputmode="numeric"></div><div><label for="far">Dónde se guardó</label><select id="far"></select></div><div class="a"><label for="ffo">Fotos</label><input id="ffo" type="file" accept="image/*" multiple></div><div class="a"><label for="fno">Nota (opcional)</label><input id="fno" placeholder="Ej.: faltó una caja"></div><div class="a"><button class="p" id="fbt" style="width:100%">Guardar factura</button></div></div>
+<h2>Facturas de este día <span id="ftot"></span></h2><div id="flista"></div></section>
+<section id="rec"><p class="nota">Saca foto de las recetas de lo que se prepara aquí, con todas las cantidades, para calcular cuánto cuesta cada producto.</p>
+<div class="g"><div class="a"><label for="rprod">Producto</label><input id="rprod" list="todos" placeholder="Ej.: Torta tres leches"></div><div><label for="rrinde">Cuánto rinde</label><input id="rrinde" placeholder="Ej.: 2 bandejas o 24 unidades"></div><div><label for="rtam">Tamaño o peso (opcional)</label><input id="rtam" placeholder="Ej.: trozo de 120 g"></div><div class="a"><label for="rfo">Fotos</label><input id="rfo" type="file" accept="image/*" multiple></div><div class="a"><label for="rno">Nota (opcional)</label><input id="rno" placeholder="Ej.: la cobertura va aparte"></div><div class="a"><button class="p" id="rbt" style="width:100%">Guardar receta</button></div></div>
+<h2>Recetas guardadas <span id="rtot"></span></h2><div id="rlista"></div></section>
+</main>
+<footer id="pie" hidden><div class="w"><button class="p" id="pdf">Generar PDF</button><button id="cop">Copiar resumen para WhatsApp</button><p id="msg" role="status"></p></div></footer>
+<datalist id="todos"></datalist><datalist id="provs"></datalist>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+{
+/* CAT: [id, área, grupo, nombre, unidad, precio de venta]. id pN = producto N de Fudo, iN = ingrediente N, xN = no está en Fudo. */
+const CAT=[
+["p67", "vitrina", "Tortas y trozos", "Bizcocho mousse manjar nuez", "un", 2800],
+["p68", "vitrina", "Tortas y trozos", "Bizcocho piña", "un", 2800],
+["p69", "vitrina", "Tortas y trozos", "Mil hoja clasica", "un", 3200],
+["p71", "vitrina", "Tortas y trozos", "Selva negra", "un", 2800],
+["p72", "vitrina", "Tortas y trozos", "Tres leches", "un", 2800],
+["p73", "vitrina", "Tortas y trozos", "Bizcocho brownie", "un", 2800],
+["p75", "vitrina", "Tortas y trozos", "Panqueque choco frambuesa manjar", "un", 2900],
+["p77", "vitrina", "Tortas y trozos", "Panqueque limon frambuesa", "un", 2900],
+["p78", "vitrina", "Tortas y trozos", "Mil hojas cobertura chocolate", "un", 3200],
+["p79", "vitrina", "Tortas y trozos", "Mil hojas nuez", "un", 3200],
+["p233", "vitrina", "Tortas y trozos", "Panqueque manjar nuez", "un", 2900],
+["p243", "vitrina", "Tortas y trozos", "Mousse chocolate", "un", 2800],
+["p304", "vitrina", "Tortas y trozos", "Mini milhoja", "un", 2200],
+["p334", "vitrina", "Tortas y trozos", "Panqueque platano manjar", "un", 2900],
+["p335", "vitrina", "Tortas y trozos", "Panqueque crema de mango", "un", 2900],
+["p403", "vitrina", "Tortas y trozos", "Panqueque nutella", "un", 4500],
+["p455", "vitrina", "Tortas y trozos", "Torta carrot cake", "un", 4000],
+["p509", "vitrina", "Tortas y trozos", "Torta red velvet", "un", 4000],
+["p514", "vitrina", "Tortas y trozos", "Cheesecake de oreo", "un", 3800],
+["p556", "vitrina", "Tortas y trozos", "Bizcocho oreo", "un", 2800],
+["p389", "vitrina", "Tortas y trozos", "Torta brazo de reina", "un", 2800],
+["p496", "vitrina", "Tortas y trozos", "Torta de yogurt", "un", 2500],
+["p465", "vitrina", "Tortas y trozos", "Trozo de nutella", "un", 4500],
+["p489", "vitrina", "Tortas y trozos", "Trozo tres leches", "un", 3700],
+["p575", "vitrina", "Tortas y trozos", "Trozo de mil hoja", "un", 4500],
+["p173", "vitrina", "Tortas y trozos", "Mini torta", "un", 8000],
+["p61", "vitrina", "Pies, tartaletas y postres", "Kuchen manzana", "un", 2800],
+["p62", "vitrina", "Pies, tartaletas y postres", "Postre tres leches", "un", 2500],
+["p63", "vitrina", "Pies, tartaletas y postres", "Pie de limon", "un", 2800],
+["p64", "vitrina", "Pies, tartaletas y postres", "Tartaleta frutas", "un", 2800],
+["p65", "vitrina", "Pies, tartaletas y postres", "Banoffee", "un", 2800],
+["p314", "vitrina", "Pies, tartaletas y postres", "Bizcocho mousse mora", "un", 2800],
+["p388", "vitrina", "Pies, tartaletas y postres", "Postre de yogurt", "un", 2500],
+["p42", "vitrina", "Dulces y galletas", "Galleta café con chocolate", "un", 1500],
+["p45", "vitrina", "Dulces y galletas", "Factura", "un", 1700],
+["p49", "vitrina", "Dulces y galletas", "Galleton de avena", "un", 1800],
+["p50", "vitrina", "Dulces y galletas", "Maicenos", "un", 1500],
+["p52", "vitrina", "Dulces y galletas", "Mendocino", "un", 1500],
+["p53", "vitrina", "Dulces y galletas", "Palmerita cubierta choc", "un", 1500],
+["p55", "vitrina", "Dulces y galletas", "Queque trozo", "un", 1600],
+["p58", "vitrina", "Dulces y galletas", "Satin", "un", 2200],
+["p80", "vitrina", "Dulces y galletas", "Cachito", "un", 1500],
+["p230", "vitrina", "Dulces y galletas", "Trufa", "un", 1000],
+["p231", "vitrina", "Dulces y galletas", "Cocada", "un", 1000],
+["p264", "vitrina", "Dulces y galletas", "Donas", "un", 1600],
+["p269", "vitrina", "Dulces y galletas", "Coctel individual", "un", 600],
+["p270", "vitrina", "Dulces y galletas", "Alfajor", "un", 1500],
+["p292", "vitrina", "Dulces y galletas", "Chilenito", "un", 1500],
+["p503", "vitrina", "Dulces y galletas", "Pie mini", "un", 500],
+["p44", "vitrina", "Dulces y galletas", "Empolvado", "un", 1500],
+["p46", "vitrina", "Dulces y galletas", "Galleta craqueladas chocolate", "un", 1800],
+["p47", "vitrina", "Dulces y galletas", "Galleta craqueladas limon", "un", 1800],
+["p48", "vitrina", "Dulces y galletas", "Galleta frambuesa", "un", 1800],
+["p467", "vitrina", "Dulces y galletas", "Bolsita de galletitas 70gr", "un", 1500],
+["p240", "vitrina", "Dulces y galletas", "Galletitas a granel (surtido)", "kg", 18000],
+["p81", "vitrina", "Empanadas y salados", "Chaparrita tradicional", "un", 1500],
+["p82", "vitrina", "Empanadas y salados", "Pastel choclo", "un", 2990],
+["p85", "vitrina", "Empanadas y salados", "Empanada carne queso", "un", 2900],
+["p86", "vitrina", "Empanadas y salados", "Empanada mechada queso", "un", 2900],
+["p87", "vitrina", "Empanadas y salados", "Empanada napolitana", "un", 2900],
+["p88", "vitrina", "Empanadas y salados", "Empanada pino", "un", 3390],
+["p89", "vitrina", "Empanadas y salados", "Empanada choclo queso", "un", 2900],
+["p91", "vitrina", "Empanadas y salados", "Empanada pollo queso", "un", 2990],
+["p234", "vitrina", "Empanadas y salados", "Chaparrita napolitana", "un", 1700],
+["p329", "vitrina", "Empanadas y salados", "Empanada jamón queso", "un", 2900],
+["p549", "vitrina", "Empanadas y salados", "Empanada de queso frita", "un", 2000],
+["p94", "vitrina", "Sándwiches listos", "Sandwich pasta de huevo del dia", "un", 2500],
+["p95", "vitrina", "Sándwiches listos", "Sandwich jamon queso del dia", "un", 2500],
+["p96", "vitrina", "Sándwiches listos", "Sandwich verduras del dia", "un", 2500],
+["p102", "vitrina", "Sándwiches listos", "Sandwich ave mayo del dia", "un", 2500],
+["p432", "vitrina", "Sándwiches listos", "Sandwich jamon pasta de huevo del dia", "un", 2500],
+["p433", "vitrina", "Sándwiches listos", "Sandwich pollo verduras del dia", "un", 2500],
+["p434", "vitrina", "Sándwiches listos", "Miga verduras del dia", "un", 2500],
+["p435", "vitrina", "Sándwiches listos", "Miga pasta de huevo del dia", "un", 2500],
+["p436", "vitrina", "Sándwiches listos", "Miga ave mayo", "un", 2500],
+["p437", "vitrina", "Sándwiches listos", "Miga jamon queso del dia", "un", 2500],
+["p438", "vitrina", "Sándwiches listos", "Sandwich ave pimenton del dia", "un", 2500],
+["p439", "vitrina", "Sándwiches listos", "Miga ave pimenton del dia", "un", 2500],
+["p100", "vitrina", "Sándwiches listos", "Sandwich pan toscano", "un", 3200],
+["p317", "vitrina", "Enteros y familiares", "Pie de limon familiar", "un", 16000],
+["p318", "vitrina", "Enteros y familiares", "Banoffee familiar", "un", 16000],
+["p319", "vitrina", "Enteros y familiares", "Pie de maracuya familiar", "un", 16000],
+["p322", "vitrina", "Enteros y familiares", "Tartaleta familiar", "un", 15000],
+["p431", "vitrina", "Enteros y familiares", "Postre tiramisu familiar", "un", 15000],
+["p551", "vitrina", "Enteros y familiares", "Tartaleta fruta familiar", "un", 18000],
+["p578", "vitrina", "Enteros y familiares", "Bandeja tres leches", "un", 17900],
+["p580", "vitrina", "Enteros y familiares", "Bandeja leche asada", "un", 9500],
+["p386", "vitrina", "Enteros y familiares", "Queque entero", "un", 12800],
+["p422", "vitrina", "Enteros y familiares", "Pan de pascua", "un", 8000],
+["i4", "past", "Insumos de pastelería", "Masas cachitos", "un", 0],
+["i5", "past", "Insumos de pastelería", "Manjar nestle", "kg", 0],
+["i6", "past", "Insumos de pastelería", "Azucar flor", "kg", 0],
+["i7", "past", "Insumos de pastelería", "Maicena", "kg", 0],
+["i8", "past", "Insumos de pastelería", "Azucar granulada", "kg", 0],
+["i9", "past", "Insumos de pastelería", "Margarina masas la cordobesa", "kg", 0],
+["i10", "past", "Insumos de pastelería", "Merengue plus", "kg", 0],
+["i11", "past", "Insumos de pastelería", "Pastelera plus bakels", "kg", 0],
+["i12", "past", "Insumos de pastelería", "Pm bizcocho pastelero plus bakels", "kg", 0],
+["i13", "past", "Insumos de pastelería", "Masas cachitos chicos", "un", 0],
+["i14", "past", "Insumos de pastelería", "Crema vegetal", "L", 0],
+["i15", "past", "Insumos de pastelería", "Cacao alcalino", "kg", 0],
+["i16", "past", "Insumos de pastelería", "Chocolate alfajor caravella", "kg", 0],
+["i17", "past", "Insumos de pastelería", "Azucar rubia iansa", "kg", 0],
+["i18", "past", "Insumos de pastelería", "Marrasquino rocofrut", "kg", 0],
+["i19", "past", "Insumos de pastelería", "Pm queque bakels", "kg", 0],
+["i20", "past", "Insumos de pastelería", "Mermelada frambuesa", "kg", 0],
+["i21", "past", "Insumos de pastelería", "Mermelada guinda acida", "kg", 0],
+["i22", "past", "Insumos de pastelería", "Mermelada piña", "kg", 0],
+["i23", "past", "Insumos de pastelería", "Magdalena bakels", "kg", 0],
+["i24", "past", "Insumos de pastelería", "Pm bizcocho pastelero chocolate bakels", "kg", 0],
+["i25", "past", "Insumos de pastelería", "Brillo", "kg", 0],
+["i26", "past", "Insumos de pastelería", "Margarina hornito hoja", "kg", 0],
+["i27", "past", "Insumos de pastelería", "Relleno de manzana", "kg", 0],
+["i28", "past", "Insumos de pastelería", "Remojo tres leches puratos", "L", 0],
+["i29", "past", "Insumos de pastelería", "Leche evaporada", "L", 0],
+["i30", "past", "Insumos de pastelería", "Cobertura alfajor gotas", "kg", 0],
+["i31", "past", "Insumos de pastelería", "Relleno frutal maracuya bakels", "kg", 0],
+["i32", "past", "Insumos de pastelería", "Relleno pie maracuya", "kg", 0],
+["i33", "past", "Insumos de pastelería", "Chocolate blanco", "kg", 0],
+["i34", "past", "Insumos de pastelería", "Palmeritas", "un", 0],
+["i35", "past", "Insumos de pastelería", "Remojo torta", "L", 0],
+["i43", "past", "Insumos de pastelería", "Chantypak (crema chantilly)", "L", 0],
+["i44", "past", "Insumos de pastelería", "Polvo de horneo fleishman", "kg", 0],
+["i45", "past", "Insumos de pastelería", "Leche entera soprole", "L", 0],
+["i48", "past", "Insumos de pastelería", "Platano", "kg", 0],
+["i49", "past", "Insumos de pastelería", "Huevo extra", "un", 0],
+["i50", "past", "Insumos de pastelería", "Harina", "kg", 0],
+["i76", "past", "Insumos de pastelería", "Cremfil pie maracuya", "kg", 0],
+["i77", "past", "Insumos de pastelería", "Topfil manzana 4kl", "kg", 0],
+["i78", "past", "Insumos de pastelería", "Dulcerio tres leche", "L", 0],
+["i79", "past", "Insumos de pastelería", "Harmony frio", "kg", 0],
+["i80", "past", "Insumos de pastelería", "Coco rallado", "kg", 0],
+["i81", "past", "Insumos de pastelería", "Crema de pistacho", "kg", 0],
+["i82", "past", "Insumos de pastelería", "Pure de lucuma", "kg", 0],
+["i83", "past", "Insumos de pastelería", "Queso crema", "kg", 0],
+["i1", "coc", "Otros de cocina", "Pre-pizza", "un", 0],
+["i2", "coc", "Otros de cocina", "Muzzarella", "kg", 0],
+["i3", "coc", "Otros de cocina", "Salsa tomate", "L", 0],
+["i36", "coc", "Sándwiches", "Pollo desmenuzado", "kg", 0],
+["i37", "coc", "Sándwiches", "Mayonesa kraft", "kg", 0],
+["i38", "coc", "Sándwiches", "Pan", "un", 0],
+["i42", "coc", "Otros de cocina", "Papas fritas", "kg", 0],
+["i46", "coc", "Otros de cocina", "Queso gauda laminado soprole", "kg", 0],
+["i47", "coc", "Otros de cocina", "Queso barra mozzarella", "kg", 0],
+["i51", "coc", "Otros de cocina", "Aceite", "L", 0],
+["i52", "coc", "Carnes y almuerzo", "Carne molida 10%", "kg", 0],
+["i53", "coc", "Carnes y almuerzo", "Lomo de cerdo", "kg", 0],
+["i54", "coc", "Carnes y almuerzo", "Chuleta centro 180-200", "un", 0],
+["i55", "coc", "Carnes y almuerzo", "Truto entero", "un", 0],
+["i56", "coc", "Carnes y almuerzo", "Truto largo", "un", 0],
+["i57", "coc", "Carnes y almuerzo", "Huachalomo", "kg", 0],
+["i58", "coc", "Carnes y almuerzo", "Posta rosada", "kg", 0],
+["i59", "coc", "Carnes y almuerzo", "Ganso", "kg", 0],
+["i60", "coc", "Verduras", "Lechuga", "un", 0],
+["i61", "coc", "Verduras", "Tomate", "kg", 0],
+["i62", "coc", "Verduras", "Pepino", "un", 0],
+["i63", "coc", "Verduras", "Vetarraga", "un", 0],
+["i64", "coc", "Verduras", "Zanahoria", "kg", 0],
+["i65", "coc", "Carnes y almuerzo", "Pan almuerzo", "un", 0],
+["i71", "coc", "Carnes y almuerzo", "Arroz", "kg", 0],
+["i72", "coc", "Carnes y almuerzo", "Tallarines", "kg", 0],
+["i74", "coc", "Carnes y almuerzo", "Postre almuerzo", "un", 0],
+["i75", "coc", "Verduras", "Limon", "kg", 0],
+["i84", "coc", "Verduras", "Cebolla", "kg", 0],
+["i85", "coc", "Verduras", "Ajo", "un", 0],
+["i86", "coc", "Verduras", "Apio", "un", 0],
+["i87", "coc", "Verduras", "Morron", "un", 0],
+["i88", "coc", "Verduras", "Papa", "kg", 0],
+["p155", "serv", "Bebidas", "Bebidas express (Coca, Zero, Fanta, Sprite)", "un", 800],
+["p110", "serv", "Bebidas", "Cocacola 1.5l", "un", 2700],
+["p111", "serv", "Bebidas", "Cocacola 591ml", "un", 1600],
+["p112", "serv", "Bebidas", "Del valle naranja 400ml", "un", 1200],
+["p113", "serv", "Bebidas", "Cocacola mini 250ml", "un", 800],
+["p114", "serv", "Bebidas", "Del valle fruti 400ml", "un", 1200],
+["p115", "serv", "Bebidas", "Del valle piña 400ml", "un", 1200],
+["p116", "serv", "Bebidas", "Cocacola lata 350ml", "un", 1500],
+["p158", "serv", "Bebidas", "Fanta 591ml", "un", 1600],
+["p159", "serv", "Bebidas", "Sprite 591ml", "un", 1500],
+["p160", "serv", "Bebidas", "Fanta 250ml", "un", 800],
+["p161", "serv", "Bebidas", "Sprite 250ml", "un", 750],
+["p162", "serv", "Bebidas", "Lata fanta 350ml", "un", 1500],
+["p163", "serv", "Bebidas", "Lata sprite 350ml", "un", 1500],
+["p164", "serv", "Bebidas", "Fanta 1,5l", "un", 2700],
+["p165", "serv", "Bebidas", "Sprite 1,5l", "un", 2500],
+["p166", "serv", "Bebidas", "Vital s/g 600ml", "un", 900],
+["p167", "serv", "Bebidas", "Vital c/g 600ml", "un", 900],
+["p168", "serv", "Bebidas", "Vital s/g 1,5l", "un", 1500],
+["p169", "serv", "Bebidas", "Vitalc/g 1,5l", "un", 1500],
+["p170", "serv", "Bebidas", "Score", "un", 2000],
+["p171", "serv", "Bebidas", "Monster", "un", 2500],
+["p300", "serv", "Bebidas", "Jugo papaya", "un", 1500],
+["p321", "serv", "Bebidas", "Coca cola lata 473 ml", "un", 1700],
+["p337", "serv", "Bebidas", "Jugo en cajita 200ml", "un", 600],
+["p341", "serv", "Bebidas", "Coca cola lata mini 220ml", "un", 900],
+["p343", "serv", "Bebidas", "Fanta lata mini 220ml", "un", 900],
+["i39", "serv", "Envases y desechables", "Bolsa", "un", 0],
+["i40", "serv", "Envases y desechables", "Rollo alusa plastica", "un", 0],
+["i41", "serv", "Envases y desechables", "Servilleta", "un", 0],
+["i66", "serv", "Envases y desechables", "C120", "un", 0],
+["i67", "serv", "Envases y desechables", "Pote postre", "un", 0],
+["i69", "serv", "Envases y desechables", "C5", "un", 0],
+["x1", "serv", "Cafetería", "Café en grano (máquina Marley)", "kg", 0]];
+/* EQ: producto vendido en Fudo -> [[id contado, cuántas unidades descuenta]] */
+const EQ={"177": [["p63", 1]], "179": [["p53", 1]], "180": [["p233", 1]], "181": [["p47", 1]], "182": [["p46", 1]], "183": [["p48", 1]], "185": [["p58", 1]], "186": [["p435", 1]], "187": [["p50", 1]], "191": [["p91", 1]], "202": [["p88", 1]], "204": [["p82", 1]], "207": [["p437", 1]], "208": [["p434", 1]], "209": [["p69", 1]], "211": [["p61", 1]], "212": [["p64", 1]], "196": [["p158", 1]], "198": [["p113", 1]], "472": [["p509", 1]], "504": [["p264", 1]], "531": [["p329", 1]], "398": [["p467", 1]], "194": [["p269", 1]], "125": [["p81", 2]], "516": [["p230", 2]], "237": [["p45", 2]], "266": [["p269", 3]], "109": [["p269", 50]], "508": [["p269", 100]], "535": [["p88", 1], ["p155", 1]], "156": [["p155", 1]], "157": [["p155", 1]], "278": [["p155", 1]], "382": [["p155", 1]], "536": [["p155", 1]], "558": [["p155", 1]], "240": [["p240", 0.1]], "290": [["p240", 0.2]], "296": [["p240", 0.3]]};
+const AREAS={vitrina:"Vitrina",past:"Bodega Pastelería",coc:"Bodega Cocina",serv:"Bodega Servicio"};
+const AYUDA={vitrina:"Cuenta en la noche, al cerrar, lo que queda en cada vitrina. Si no queda nada, pon 0: vacío significa que no se contó.",past:"Cuenta lo que hay en la bodega. Lo abierto se pesa o se estima en kilos.",coc:"Cuenta bodega y refrigeradores de cocina. Lo abierto se pesa o se estima en kilos.",serv:"En las bebidas suma la bodega y los refrigeradores de venta."};
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+const nf=n=>(Math.round(n*100)/100).toLocaleString("es-CL"),pl=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("es-CL"),fl=f=>f.split("-").reverse().join("/");
+const TIPO={entra:"Entró",merma:"Merma",interno:"Consumo interno",local:"A otro local"};
+const S={tab:"hoy",area:"vitrina",fecha:iso(new Date()),conteos:{},movs:{},ventas:{},extras:{},facturas:{},recetas:{}};
+let db=null,listo=false;const BASE="ricopan_inventario",REF=p=>db.ref(BASE+"/"+p);
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const aviso=t=>{$("msg").textContent=t;clearTimeout(aviso.k);aviso.k=setTimeout(()=>$("msg").textContent="",7000)};
+const local=()=>ls("inv-ricopan",JSON.stringify({conteos:S.conteos,movs:S.movs,extras:S.extras}));
+const items=a=>[...CAT.filter(c=>c[1]===a),...Object.values(S.extras).filter(x=>x.area===a).map(x=>[x.id,a,"Agregados",x.nombre,x.un,x.precio||0])];
+const cid=(f,a)=>f+"_"+a;
+/* Escrituras: una a la vez, en orden */
+let cola=Promise.resolve();
+const escribir=fn=>{cola=cola.then(fn).then(()=>{$("estado").textContent="Guardado "+hm()},e=>{$("estado").textContent="No se pudo guardar";aviso("No se guardó el último cambio ("+(e&&e.code||"error")+"). Genera el PDF para no perder el conteo.")})};
+function contar(id,v,a=S.area){const k=cid(S.fecha,a),nuevo=!S.conteos[k],resp=$("resp").value.trim();
+  const c=S.conteos[k]={...(S.conteos[k]||{fecha:S.fecha,area:a}),resp,hora:hm()};c.q={...(c.q||{}),[id]:v};local();
+  if(!db){$("estado").textContent="Guardado en este teléfono "+hm();return}
+  clearTimeout(contar.t);contar.p=contar.p||{};(contar.p[k]=contar.p[k]||{nuevo,q:{}}).q[id]=v;contar.t=setTimeout(vaciar,500)}
+function vaciar(){const p=contar.p||{};contar.p={};for(const k in p){const c=S.conteos[k],u={fecha:c.fecha,area:c.area,resp:c.resp||"",hora:c.hora};for(const id in p[k].q)u["q/"+id]=p[k].q[id];escribir(()=>REF("conteos/"+k).update(u))}}
+function guardar(col,id,d){S[col][id]=d;local();if(db)escribir(()=>REF(col+"/"+id).set(d));pintar()}
+function borrar(col,id){delete S[col][id];local();if(db)escribir(()=>REF(col+"/"+id).remove());pintar()}
+/* Cuadre: lo que había + entradas - ventas - salidas = lo que debe quedar */
+function vendido(id,f){const v=S.ventas[f];if(!v)return null;let n=0;for(const p in v.q)for(const [i,k] of (EQ[p]||[["p"+p,1]]))if(i===id)n+=k*v.q[p];return n}
+function cuadrar(it,a,f){const id=it[0],hoy=S.conteos[cid(f,a)]?.q?.[id]??null;
+  const pre=Object.values(S.conteos).filter(c=>c.area===a&&c.fecha<f&&c.q?.[id]!=null).sort((x,y)=>x.fecha<y.fecha?1:-1)[0];
+  const r={it,hoy,habia:pre?pre.q[id]:null,desde:pre?.fecha,ent:0,sal:0,ven:0,falta:[]};if(!pre)return r;
+  for(const m of Object.values(S.movs))if(m.area===a&&m.item===id&&m.fecha>pre.fecha&&m.fecha<=f){if(m.tipo==="entra")r.ent+=m.cant;else r.sal+=m.cant}
+  if(id[0]==="p"){const d=new Date(pre.fecha+"T12:00");for(d.setDate(d.getDate()+1);iso(d)<=f;d.setDate(d.getDate()+1)){const v=vendido(id,iso(d));if(v==null)r.falta.push(iso(d));else r.ven+=v}}
+  r.debe=r.habia+r.ent-r.sal-r.ven;if(hoy!=null&&!r.falta.length)r.dif=Math.round((hoy-r.debe)*100)/100;return r}
+const grupos=l=>{const g={};for(const i of l)(g[i[2]]=g[i[2]]||[]).push(i);return Object.entries(g)};
+function pintarLista(){const l=items(S.area);$("ayuda").textContent=AYUDA[S.area];
+  $("lista").innerHTML=grupos(l).map(([g,x])=>`<div class="gr"><h2>${esc(g)}<span></span></h2>`+x.map(i=>`<div class="r" data-i="${esc(i[0])}" data-n="${esc(i[3].toLowerCase())}"><div>${esc(i[3])}<small>${esc(i[4])}</small></div><div class="q"><button data-d="-1" aria-label="Quitar uno">−</button><input id="q-${esc(i[0])}" type="number" inputmode="decimal" min="0" step="any" aria-label="Cantidad de ${esc(i[3])}"><button data-d="1" aria-label="Sumar uno">+</button></div></div>`).join("")+"</div>").join("");valores();filtrar()}
+function valores(){const q=S.conteos[cid(S.fecha,S.area)]?.q||{};for(const r of $("lista").querySelectorAll(".r")){const i=r.querySelector("input"),v=q[r.dataset.i];if(i!==document.activeElement)i.value=v??"";r.classList.toggle("c",v!=null)}
+  for(const g of $("lista").querySelectorAll(".gr"))g.querySelector("h2 span").textContent=g.querySelectorAll(".c").length+" de "+g.querySelectorAll(".r").length+" contados"}
+function filtrar(){const b=$("bus").value.trim().toLowerCase();for(const g of $("lista").querySelectorAll(".gr")){let n=0;for(const r of g.querySelectorAll(".r")){r.hidden=b&&!r.dataset.n.includes(b);if(!r.hidden)n++}g.hidden=!n}}
+function pintarMov(){const sel=$("mp").value;$("mp").innerHTML=grupos(items(S.area)).map(([g,x])=>`<optgroup label="${esc(g)}">`+x.map(i=>`<option value="${esc(i[0])}">${esc(i[3])} (${esc(i[4])})</option>`).join("")+"</optgroup>").join("");if(sel&&items(S.area).some(i=>i[0]===sel))$("mp").value=sel;
+  const m=Object.entries(S.movs).filter(([,m])=>m.fecha===S.fecha&&m.area===S.area).sort((a,b)=>a[1].hora<b[1].hora?1:-1);$("mtot").textContent=m.length+(m.length===1?" registro":" registros");
+  $("mlista").innerHTML=m.map(([k,x])=>`<div class="r"><div>${esc(TIPO[x.tipo])}: ${esc(nf(x.cant))} ${esc(x.un)} de ${esc(x.nombre)}<small>${esc([x.hora,x.resp,x.nota].filter(Boolean).join(" · "))}</small></div><button data-b="${esc(k)}">Borrar</button></div>`).join("")||'<p class="nota">Todavía no hay nada anotado en esta área.</p>'}
+function resultado(){const l=items(S.area).map(i=>cuadrar(i,S.area,S.fecha)).filter(r=>r.hoy!=null||r.habia!=null);let f=0,s=0;for(const r of l)if(r.dif&&r.it[0][0]==="p"){const v=r.dif*r.it[5];v<0?f+=v:s+=v}return{l,f,s}}
+function pintarCuadre(){const{l,f,s}=resultado(),dias=new Set(l.flatMap(r=>r.falta)),v=S.ventas[S.fecha];
+  $("kpi").innerHTML=`<div><b class="neg">${pl(f)}</b><span>Falta, a precio de venta</span></div><div><b class="pos">${pl(s)}</b><span>Sobra, a precio de venta</span></div><div><b>${l.filter(r=>r.hoy!=null).length} de ${items(S.area).length}</b><span>Contados</span></div>`;
+  const av=[];if(!l.some(r=>r.habia!=null))av.push("Para cuadrar hacen falta dos conteos. El primero queda como punto de partida.");
+  if(dias.size)av.push("Faltan las ventas de Fudo de: "+[...dias].sort().map(fl).join(", ")+".");else if(v)av.push("Ventas de Fudo tomadas "+(v.cerrado?"con el día completo":"hasta las "+v.hasta)+".");
+  $("cav").innerHTML=av.map(a=>`<p class="av">${esc(a)}</p>`).join("");
+  l.sort((a,b)=>Math.abs((b.dif||0)*(b.it[5]||1))-Math.abs((a.dif||0)*(a.it[5]||1)));
+  $("clista").innerHTML=l.map(r=>{const p=r.it[0][0]==="p",t=r.habia==null?"Primer conteo":r.falta.length?"Había "+nf(r.habia)+" ("+fl(r.desde).slice(0,5)+"), faltan ventas de Fudo":`Había ${nf(r.habia)} (${fl(r.desde).slice(0,5)}) + entró ${nf(r.ent)}${p?" − vendido "+nf(r.ven):""} − otras salidas ${nf(r.sal)} = ${p?"debe quedar":"disponible"} ${nf(r.debe)}`;
+    const c=r.hoy==null?"Sin contar":"Contado "+nf(r.hoy)+" "+r.it[4];const d=r.dif;
+    return`<div class="r"><div>${esc(r.it[3])}<small>${esc(t)}. ${esc(c)}</small></div><div class="d ${d&&p?(d<0?"neg":"pos"):""}">${d==null?"—":p?(d>0?"+":"")+nf(d):nf(-d)}<small>${d==null?"":p?(d?pl(d*r.it[5]):"Cuadra"):"usado"}</small></div></div>`}).join("")||'<p class="nota">Aún no hay conteos en esta área.</p>'}
+function pintar(){for(const t of["hoy","contar","mov","fac","rec","cuadre"])$(t).hidden=S.tab!==t;$("areas").hidden=["hoy","fac","rec"].includes(S.tab);for(const b of $("tabs").children)b.setAttribute("aria-pressed",b.dataset.t===S.tab);for(const b of $("areas").children)b.setAttribute("aria-pressed",b.dataset.a===S.area);
+  $("pdf").textContent={cuadre:"PDF del cuadre",hoy:"PDF de la revisión",fac:"PDF de las facturas",rec:"PDF de las recetas"}[S.tab]||"PDF del conteo";if(S.tab==="hoy")pintarHoy();if(S.tab==="fac")pintarFac();if(S.tab==="rec")pintarRec();if(S.tab==="contar")valores();if(S.tab==="mov")pintarMov();if(S.tab==="cuadre")pintarCuadre()}
+const cab=()=>{const c=S.conteos[cid(S.fecha,S.area)];return fl(S.fecha)+(c?" · "+(c.resp||"sin nombre")+" · "+c.hora:"")};
+function filasConteo(){const q=S.conteos[cid(S.fecha,S.area)]?.q||{};return grupos(items(S.area)).map(([g,x])=>[g,x.filter(i=>q[i[0]]!=null).map(i=>[i[3],nf(q[i[0]]),i[4]]),x.filter(i=>q[i[0]]==null).length])}
+function hacerPDF(){if(["hoy","fac","rec"].includes(S.tab))return pdfExtra();const doc=new jspdf.jsPDF({unit:"mm",format:"letter"}),cu=S.tab==="cuadre";doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text((cu?"Cuadre ":"Conteo ")+AREAS[S.area]+" - Ricopan Pastelería",14,16);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(cab(),14,22);
+  const st={styles:{fontSize:9,cellPadding:1.6},headStyles:{fillColor:[140,74,20]},margin:{left:14,right:14}};let y=28;
+  if(cu){const{l,f,s}=resultado();doc.text("Falta "+pl(f)+"   Sobra "+pl(s)+"   (a precio de venta)",14,28);
+    doc.autoTable({...st,startY:32,head:[["Producto","Había","Entró","Vendido","Otras salidas","Debe quedar","Contado","Diferencia","$"]],body:l.map(r=>{const p=r.it[0][0]==="p";return[r.it[3],r.habia==null?"-":nf(r.habia),nf(r.ent),p&&!r.falta.length?nf(r.ven):"-",nf(r.sal),r.debe==null||r.falta.length?"-":nf(r.debe),r.hoy==null?"Sin contar":nf(r.hoy),r.dif==null?"-":p?nf(r.dif):"usado "+nf(-r.dif),r.dif!=null&&p?pl(r.dif*r.it[5]):""]})});y=doc.lastAutoTable.finalY}
+  else{for(const[g,x,n]of filasConteo()){if(!x.length)continue;doc.autoTable({...st,startY:y,head:[[g+(n?" ("+n+" sin contar)":""),"Cantidad","Unidad"]],body:x,columnStyles:{1:{halign:"right",cellWidth:28},2:{cellWidth:24}}});y=doc.lastAutoTable.finalY+5}
+    const m=Object.values(S.movs).filter(m=>m.fecha===S.fecha&&m.area===S.area);if(m.length){doc.autoTable({...st,startY:y,head:[["Entradas y mermas del día","Producto","Cantidad","Nota"]],body:m.map(x=>[TIPO[x.tipo],x.nombre,nf(x.cant)+" "+x.un,x.nota||""])});y=doc.lastAutoTable.finalY}}
+  if(y>235){doc.addPage();y=20}doc.setFontSize(10);doc.line(14,y+22,84,y+22);doc.text("Firma de quien cuenta",14,y+27);doc.line(110,y+22,180,y+22);doc.text("Firma de quien revisa",110,y+27);
+  return{doc,nombre:(cu?"Cuadre ":"Conteo ")+AREAS[S.area]+" "+S.fecha+".pdf"}}
+function resumen(){if(["hoy","fac","rec"].includes(S.tab))return resumenExtra();const L=["*"+(S.tab==="cuadre"?"Cuadre ":"Conteo ")+AREAS[S.area]+" · Ricopan Pastelería*",cab(),""];
+  if(S.tab==="cuadre"){const{l,f,s}=resultado();L.push("Falta "+pl(f)+" · Sobra "+pl(s));for(const r of l)if(r.dif&&r.it[0][0]==="p")L.push(r.it[3]+": "+(r.dif>0?"+":"")+nf(r.dif)+" ("+pl(r.dif*r.it[5])+")")}
+  else for(const[g,x]of filasConteo())if(x.length){L.push("*"+g+"*");for(const r of x)L.push(r[0]+": "+r[1]+" "+r[2]);L.push("")}return L.join("\n").trim()}
+/* Revisión del día: 4 productos al azar, los mismos en todos los teléfonos. Los más vendidos salen más seguido y no se repiten en 6 días. */
+const PESO={"67":34,"68":52,"69":83,"71":57,"72":67,"73":438,"75":173,"77":116,"78":9,"79":4,"233":123,"243":3,"304":1,"334":34,"335":3,"403":2,"455":21,"509":21,"514":12,"556":16,"389":18,"496":52,"465":2,"489":0,"575":18,"173":10,"61":53,"62":20,"63":180,"64":57,"65":76,"314":3,"388":21,"42":3,"45":229,"49":55,"50":189,"52":203,"53":12,"55":211,"58":107,"80":127,"230":233,"231":25,"264":37,"269":1318,"270":267,"292":122,"503":3,"44":11,"46":5,"47":7,"48":5,"467":242,"240":9.9,"81":1050,"82":462,"85":29,"86":410,"87":230,"88":809,"89":140,"91":137,"234":157,"329":1,"549":4,"94":24,"95":8,"96":17,"102":77,"432":17,"433":2,"434":66,"435":84,"436":262,"437":28,"438":9,"439":98,"100":77,"317":28,"318":16,"319":3,"322":1,"431":0,"551":9,"578":1,"580":0,"386":7,"422":46,"155":2708,"110":54,"111":233,"112":38,"113":71,"114":113,"115":19,"116":85,"158":22,"159":18,"160":1,"161":1,"162":4,"163":3,"164":4,"165":2,"166":97,"167":142,"168":26,"169":4,"170":0,"171":37,"300":43,"321":48,"337":93,"341":103,"343":14};
+const POOL=CAT.filter(c=>c[0][0]==="p"&&(c[1]==="vitrina"||c[2]==="Bebidas")),INI="2026-12-23",ELEG={};
+const azar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function elegidos(f){if(ELEG[f])return ELEG[f];const antes=new Set(),d=new Date(f+"T12:00");
+  for(let i=1;i<=6;i++){const x=new Date(d);x.setDate(x.getDate()-i);const fx=iso(x);if(fx>=INI)for(const id of elegidos(fx))antes.add(id)}
+  const r=azar(Number(f.replaceAll("-",""))),c=POOL.filter(p=>!antes.has(p[0])).map(p=>[p[0],Math.sqrt((PESO[p[0].slice(1)]||0)*p[5])||1]),out=[];
+  while(out.length<4&&c.length){let x=r()*c.reduce((a,b)=>a+b[1],0),i=0;while(i<c.length-1&&(x-=c[i][1])>0)i++;out.push(c[i][0]);c.splice(i,1)}
+  return ELEG[f]=out}
+const item=id=>CAT.find(c=>c[0]===id);
+let hoyF=null;
+function construirHoy(){hoyF=S.fecha;$("hlista").innerHTML=elegidos(S.fecha).map(id=>{const it=item(id);if(!it)return"";
+  return`<div class="r" data-i="${esc(id)}" data-a="${esc(it[1])}"><div>${esc(it[3])}<small>${esc(AREAS[it[1]])} · ${esc(it[4])}</small></div><div class="q"><button data-d="-1" aria-label="Quitar uno">−</button><input id="h-${esc(id)}" type="number" inputmode="decimal" min="0" step="any" aria-label="Cantidad de ${esc(it[3])}"><button data-d="1" aria-label="Sumar uno">+</button></div></div>`}).join("")}
+function valoresHoy(){for(const r of $("hlista").querySelectorAll(".r")){const v=S.conteos[cid(S.fecha,r.dataset.a)]?.q?.[r.dataset.i],i=r.querySelector("input");if(i!==document.activeElement)i.value=v??"";r.classList.toggle("c",v!=null)}}
+function resultadoHoy(){const h=elegidos(S.fecha).map(id=>{const it=item(id);if(!it)return"";const r=cuadrar(it,it[1],S.fecha);let t,d="—",cl="";
+    if(r.hoy==null)t="Falta contarlo.";else if(r.habia==null)t="Primer conteo: queda como punto de partida.";else if(r.falta.length)t="El resultado sale cuando estén las ventas de Fudo de "+r.falta.map(fl).join(", ")+".";
+    else{t=`Debía haber ${nf(r.debe)}: había ${nf(r.habia)} (${fl(r.desde).slice(0,5)}) + entró ${nf(r.ent)} − vendido ${nf(r.ven)} − otras salidas ${nf(r.sal)}. Contado ${nf(r.hoy)}.`;d=r.dif===0?"Cuadra":(r.dif>0?"+":"")+nf(r.dif);cl=r.dif<0?"neg":r.dif>0?"pos":""}
+    return`<div class="r"><div>${esc(it[3])}<small>${esc(t)}</small></div><div class="d ${cl}">${esc(d)}<small>${r.dif?esc(pl(r.dif*it[5])):""}</small></div></div>`}).join("");
+  $("hres").innerHTML='<h2>Cómo cuadra<span>con lo vendido en Fudo</span></h2>'+h}
+function pintarHoy(){if(hoyF!==S.fecha)construirHoy();valoresHoy();resultadoHoy()}
+$("hlista").oninput=e=>{const r=e.target.closest(".r");if(!r)return;if(!puede()){e.target.value="";return}const v=e.target.value===""?null:Math.max(0,Number(e.target.value));contar(r.dataset.i,v,r.dataset.a);r.classList.toggle("c",v!=null);resultadoHoy()};
+$("hlista").onclick=e=>{const d=Number(e.target.dataset.d);if(!d||!puede())return;const r=e.target.closest(".r"),i=r.querySelector("input");const v=Math.max(0,Math.round(((Number(i.value)||0)+d)*100)/100);i.value=v;contar(r.dataset.i,v,r.dataset.a);r.classList.add("c");resultadoHoy()};
+/* Facturas: la encargada sube las fotos de las facturas que llegan a la Pastelería; Claude las lee y las carga en Fudo */
+const EST={pendiente:"Pendiente de cargar",cargada:"Cargada en Fudo",duda:"Con dudas"};
+const FOTOS={};
+const aDato=b=>new Promise((ok,mal)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=mal;r.readAsDataURL(b)});
+async function subirFoto(b){const d=await aDato(b);if(d.length>2900000)throw Object.assign(new Error("pesada"),{code:"pesada"});const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);await REF("fotos/"+id).set({d,f:S.fecha,t:Date.now()});FOTOS[id]=d;return id}
+function cargarFotos(cont=$("flista")){for(const im of cont.querySelectorAll("img[data-foto]:not([src])")){const id=im.dataset.foto;if(FOTOS[id]){im.src=FOTOS[id];continue}if(db)REF("fotos/"+id+"/d").once("value").then(s=>{const v=s.val();if(v){FOTOS[id]=v;im.src=v}else im.replaceWith(Object.assign(document.createElement("small"),{textContent:"Foto guardada en el PC"}))},()=>{})}}
+$("far").innerHTML=Object.entries(AREAS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");$("far").value="past";
+async function comprimir(f){let im;try{im=await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){return f}const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return new Promise((ok,mal)=>c.toBlob(b=>b?ok(b):mal(new Error("foto")),"image/jpeg",0.8))}
+function pintarFac(){const l=Object.entries(S.facturas).filter(([,x])=>x.fecha===S.fecha).sort((a,b)=>a[1].hora<b[1].hora?1:-1);
+  $("ftot").textContent=l.length+(l.length===1?" factura":" facturas");
+  $("flista").innerHTML=l.map(([,x])=>`<div class="fa"><div><b>${esc(x.proveedor)}</b>${x.numero?" · N° "+esc(x.numero):""}<small>${esc([AREAS[x.area],x.hora,x.resp,x.nota].filter(Boolean).join(" · "))}</small>${x.obs?`<small>${esc(x.obs)}</small>`:""}</div><span class="est ${esc(x.estado||"pendiente")}">${esc(EST[x.estado]||EST.pendiente)}</span><div class="th">${(x.fotos||[]).map(f=>`<img data-foto="${esc(f)}" alt="Foto de la factura de ${esc(x.proveedor)}">`).join("")}</div></div>`).join("")||'<p class="nota">Todavía no hay facturas en este día.</p>';
+  $("provs").innerHTML=[...new Set(Object.values(S.facturas).map(x=>x.proveedor).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");cargarFotos()}
+$("flista").onclick=e=>{if(e.target.tagName==="IMG")e.target.classList.toggle("big")};
+$("fbt").onclick=async()=>{if(!puede())return;const fotos=[...$("ffo").files],prov=$("fp").value.trim();
+  if(!prov){aviso("Escribe el proveedor.");$("fp").focus();return}if(!fotos.length){aviso("Saca al menos una foto de la factura.");return}
+  if(!db){aviso("Sin conexión con los datos: la factura no se puede guardar ahora.");return}
+  const b=$("fbt");b.disabled=true;b.textContent="Subiendo fotos…";
+  try{const ids=[];for(const f of fotos)ids.push(await subirFoto(await comprimir(f)));
+    guardar("facturas",Date.now().toString(36)+Math.random().toString(36).slice(2,6),{fecha:S.fecha,proveedor:prov,numero:$("fnum").value.trim(),area:$("far").value,fotos:ids,nota:$("fno").value.trim(),resp:$("resp").value.trim(),hora:hm(),estado:"pendiente"});
+    for(const k of["fp","fnum","fno","ffo"])$(k).value="";aviso("Factura guardada.")}
+  catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":"No se pudo subir la foto. Revisa el internet e intenta de nuevo.")}
+  finally{b.disabled=false;b.textContent="Guardar factura"}};
+/* PDF y resumen de la revisión del día y de las facturas */
+function pdfExtra(){if(S.tab==="rec")return pdfRecetas();const doc=new jspdf.jsPDF({unit:"mm",format:"letter"}),h=S.tab==="hoy";doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text((h?"Revisión del día":"Facturas recibidas")+" - Ricopan Pastelería",14,16);
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(fl(S.fecha)+" · "+($("resp").value.trim()||"sin nombre"),14,22);
+  const st={styles:{fontSize:9,cellPadding:1.6},headStyles:{fillColor:[140,74,20]},margin:{left:14,right:14},startY:28};
+  if(h)doc.autoTable({...st,head:[["Producto","Área","Había","Entró","Vendido","Otras salidas","Debía haber","Contado","Diferencia","$"]],body:elegidos(S.fecha).map(id=>{const it=item(id);if(!it)return null;const r=cuadrar(it,it[1],S.fecha),ok=r.habia!=null&&!r.falta.length;
+    return[it[3],AREAS[it[1]],r.habia==null?"-":nf(r.habia),nf(r.ent),ok?nf(r.ven):"-",nf(r.sal),ok?nf(r.debe):"-",r.hoy==null?"Sin contar":nf(r.hoy),r.dif==null?"-":nf(r.dif),r.dif==null?"":pl(r.dif*it[5])]}).filter(Boolean)});
+  else doc.autoTable({...st,head:[["Proveedor","N°","Dónde","Fotos","Hora","Quién","Estado"]],body:Object.values(S.facturas).filter(x=>x.fecha===S.fecha).map(x=>[x.proveedor,x.numero||"",AREAS[x.area]||"",String((x.fotos||[]).length),x.hora||"",x.resp||"",EST[x.estado]||EST.pendiente])});
+  const y=Math.min(doc.lastAutoTable.finalY,230);doc.line(14,y+22,84,y+22);doc.text(h?"Firma de quien cuenta":"Firma de quien recibe",14,y+27);doc.line(110,y+22,180,y+22);doc.text("Firma de quien revisa",110,y+27);
+  return{doc,nombre:(h?"Revision del dia ":"Facturas ")+S.fecha+".pdf"}}
+function resumenExtra(){if(S.tab==="rec")return["*Recetas · Ricopan Pastelería*",""].concat(listaRec().map(([,x])=>x.producto+(x.rinde?" · rinde "+x.rinde:"")+" · "+(EREC[x.estado]||EREC.pendiente))).join("\n");const h=S.tab==="hoy",L=["*"+(h?"Revisión del día":"Facturas recibidas")+" · Ricopan Pastelería*",fl(S.fecha)+" · "+($("resp").value.trim()||"sin nombre"),""];
+  if(h)for(const id of elegidos(S.fecha)){const it=item(id);if(!it)continue;const r=cuadrar(it,it[1],S.fecha);L.push(it[3]+": "+(r.hoy==null?"sin contar":"contado "+nf(r.hoy))+(r.dif!=null?" ("+(r.dif>0?"+":"")+nf(r.dif)+", "+pl(r.dif*it[5])+")":""))}
+  else for(const x of Object.values(S.facturas).filter(x=>x.fecha===S.fecha))L.push(x.proveedor+(x.numero?" N° "+x.numero:"")+" · "+(AREAS[x.area]||"")+" · "+(EST[x.estado]||EST.pendiente));
+  return L.join("\n").trim()}
+/* Recetas: fotos de las recetas para costear los productos terminados */
+const EREC={pendiente:"Pendiente de costear",costeada:"Costeada",duda:"Con dudas"};
+const listaRec=()=>Object.entries(S.recetas).sort((a,b)=>((b[1].fecha||"")+(b[1].hora||"")).localeCompare((a[1].fecha||"")+(a[1].hora||"")));
+function pintarRec(){const l=listaRec();$("rtot").textContent=l.length+(l.length===1?" receta":" recetas");
+  $("rlista").innerHTML=l.map(([,x])=>`<div class="fa"><div><b>${esc(x.producto)}</b>${x.rinde?" · rinde "+esc(x.rinde):""}<small>${esc([x.fecha?fl(x.fecha):"",x.tam,x.resp,x.nota].filter(Boolean).join(" · "))}</small>${x.obs?`<small>${esc(x.obs)}</small>`:""}</div><span class="est ${x.estado==="costeada"?"cargada":esc(x.estado||"pendiente")}">${esc(EREC[x.estado]||EREC.pendiente)}</span><div class="th">${(x.fotos||[]).map(f=>`<img data-foto="${esc(f)}" alt="Foto de la receta de ${esc(x.producto)}">`).join("")}</div></div>`).join("")||'<p class="nota">Todavía no hay recetas.</p>';
+  cargarFotos($("rlista"))}
+$("rlista").onclick=e=>{if(e.target.tagName==="IMG")e.target.classList.toggle("big")};
+$("rbt").onclick=async()=>{if(!puede())return;const fotos=[...$("rfo").files],prod=$("rprod").value.trim();
+  if(!prod){aviso("Escribe el producto.");$("rprod").focus();return}if(!fotos.length){aviso("Saca al menos una foto de la receta.");return}
+  if(!db){aviso("Sin conexión con los datos: la receta no se puede guardar ahora.");return}
+  const b=$("rbt");b.disabled=true;b.textContent="Subiendo fotos…";
+  try{const ids=[];for(const f of fotos)ids.push(await subirFoto(await comprimir(f)));
+    guardar("recetas",Date.now().toString(36)+Math.random().toString(36).slice(2,6),{fecha:S.fecha,producto:prod,rinde:$("rrinde").value.trim(),tam:$("rtam").value.trim(),fotos:ids,nota:$("rno").value.trim(),resp:$("resp").value.trim(),hora:hm(),estado:"pendiente"});
+    for(const k of["rprod","rrinde","rtam","rno","rfo"])$(k).value="";aviso("Receta guardada.")}
+  catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":"No se pudo subir la foto. Revisa el internet e intenta de nuevo.")}
+  finally{b.disabled=false;b.textContent="Guardar receta"}};
+function pdfRecetas(){const doc=new jspdf.jsPDF({unit:"mm",format:"letter"});doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Recetas - Ricopan Pastelería",14,16);
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text("Al "+fl(S.fecha),14,22);
+  doc.autoTable({styles:{fontSize:9,cellPadding:1.6},headStyles:{fillColor:[140,74,20]},margin:{left:14,right:14},startY:28,head:[["Producto","Rinde","Tamaño","Fotos","Fecha","Quién","Estado"]],
+    body:listaRec().map(([,x])=>[x.producto,x.rinde||"",x.tam||"",String((x.fotos||[]).length),x.fecha?fl(x.fecha):"",x.resp||"",EREC[x.estado]||EREC.pendiente])});
+  return{doc,nombre:"Recetas "+S.fecha+".pdf"}}
+/* Eventos */
+$("areas").innerHTML=Object.entries(AREAS).map(([k,v])=>`<button data-a="${k}">${v}</button>`).join("");
+$("tabs").onclick=e=>{if(e.target.dataset.t){S.tab=e.target.dataset.t;pintar()}};
+$("areas").onclick=e=>{if(e.target.dataset.a){S.area=e.target.dataset.a;pintarLista();pintar()}};
+$("fecha").value=S.fecha;$("fecha").onchange=()=>{if(!$("fecha").value)$("fecha").value=iso(new Date());S.fecha=$("fecha").value;valores();pintar()};
+$("resp").value=ls("inv-resp")||"";$("resp").oninput=()=>ls("inv-resp",$("resp").value);
+$("bus").oninput=filtrar;
+const puede=()=>{if(!listo){aviso("Espera un momento, estamos conectando.");return false}if(!$("resp").value.trim()){aviso("Escribe primero tu nombre.");$("resp").focus();return false}return true};
+$("lista").oninput=e=>{const r=e.target.closest(".r");if(!r)return;if(!puede()){e.target.value="";return}const v=e.target.value===""?null:Math.max(0,Number(e.target.value));contar(r.dataset.i,v);r.classList.toggle("c",v!=null);valores()};
+$("lista").onclick=e=>{const d=Number(e.target.dataset.d);if(!d||!puede())return;const r=e.target.closest(".r"),i=r.querySelector("input");const v=Math.max(0,Math.round(((Number(i.value)||0)+d)*100)/100);i.value=v;contar(r.dataset.i,v);valores()};
+$("mb").onclick=()=>{if(!puede())return;const c=Number($("mc").value),i=items(S.area).find(x=>x[0]===$("mp").value);if(!(c>0)||!i){aviso("Pon una cantidad mayor que cero.");return}
+  guardar("movs",Date.now().toString(36)+Math.random().toString(36).slice(2,6),{fecha:S.fecha,area:S.area,item:i[0],nombre:i[3],un:i[4],tipo:$("mt").value,cant:c,nota:$("mn").value.trim(),resp:$("resp").value.trim(),hora:hm()});$("mc").value="";$("mn").value="";aviso("Anotado.")};
+$("mlista").onclick=e=>{const k=e.target.dataset.b;if(!k)return;if(e.target.dataset.ok)borrar("movs",k);else{e.target.dataset.ok=1;e.target.textContent="¿Seguro?"}};
+$("todos").innerHTML=CAT.map(c=>`<option value="${esc(c[3])}">`).join("");
+$("xb").onclick=()=>{const n=$("xn").value.trim();if(!n||!puede())return;if(items(S.area).some(i=>i[3].toLowerCase()===n.toLowerCase())){aviso("Ese producto ya está en esta área.");return}
+  const c=CAT.find(x=>x[3].toLowerCase()===n.toLowerCase()),id=c?c[0]:"x"+Date.now().toString(36);S.extras[S.area+"-"+id]={};guardar("extras",S.area+"-"+id,{id,area:S.area,nombre:c?c[3]:n,un:c?c[4]:$("xu").value,precio:c?c[5]:0});$("xn").value="";pintarLista();aviso("Agregado al final de la lista.")};
+$("pdf").onclick=async()=>{try{const{doc,nombre}=hacerPDF(),f=new File([doc.output("blob")],nombre,{type:"application/pdf"});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:nombre});aviso("PDF listo.");return}catch(e){if(e?.name==="AbortError")return}}doc.save(nombre);aviso("PDF descargado.")}catch(e){aviso("No se pudo generar el PDF.")}};
+$("cop").onclick=()=>navigator.clipboard.writeText(resumen()).then(()=>aviso("Resumen copiado."),()=>aviso("No se pudo copiar en este teléfono."));
+/* Conexión: base compartida; si no hay, queda en este teléfono */
+function enLocal(t){if(listo)return;listo=true;try{const o=JSON.parse(ls("inv-ricopan")||"{}");for(const k of["conteos","movs","extras"])Object.assign(S[k],o[k]||{})}catch(e){}$("estado").textContent=t;pintarLista();pintar()}
+const FB={apiKey:"AIzaSyBs2LUVSVSWBwuzet8hqAhM4PUOatmDjIo",authDomain:"larusia-apps.firebaseapp.com",databaseURL:"https://larusia-apps-default-rtdb.firebaseio.com",projectId:"larusia-apps",storageBucket:"larusia-apps.firebasestorage.app",messagingSenderId:"196879088302",appId:"1:196879088302:web:8d20d5a8cb1ea46737cb3f"};
+const PRUEBA=location.hostname==="localhost"||location.hostname==="127.0.0.1";
+let oyentes=[];
+function ver(dentro){$("login").hidden=dentro;$("app").hidden=!dentro;$("pie").hidden=!dentro;$("salir").hidden=!dentro||!db}
+function escuchar(){const falta=new Set(["conteos","movs","ventas","extras","facturas","recetas"]),t=setTimeout(()=>{if(!listo)$("estado").textContent="Sigue conectando… revisa el internet"},10000);
+  for(const c of[...falta]){const r=REF(c);oyentes.push(r);r.on("value",s=>{const o=s.val()||{};if(c==="conteos")for(const k in contar.p||{})o[k]={...(o[k]||S.conteos[k]),q:{...(o[k]?.q||{}),...contar.p[k].q}};S[c]=o;
+      if(falta.delete(c)&&!falta.size){clearTimeout(t);listo=true;$("estado").textContent="Conectado";pintarLista()}else if(listo&&c==="extras")pintarLista();pintar()},
+    e=>{clearTimeout(t);$("estado").textContent=e?.code==="PERMISSION_DENIED"?"Tu usuario no tiene acceso: pídeselo a Oscar":"Sin conexión con los datos"})}
+  const ic=db.ref(".info/connected");oyentes.push(ic);ic.on("value",s=>{if(listo)$("estado").textContent=s.val()?"Conectado":"Sin internet: lo que anotes se sube al volver"})}
+function conectar(){if(!self.firebase){ver(true);return enLocal("Sin internet: se guarda solo en este teléfono")}
+  firebase.initializeApp(FB);const au=firebase.auth();
+  if(PRUEBA){au.useEmulator("http://127.0.0.1:9099");firebase.database().useEmulator("127.0.0.1",9000)}
+  au.onAuthStateChanged(u=>{for(const r of oyentes)r.off();oyentes=[];listo=false;
+    if(!u){db=null;for(const k of["conteos","movs","ventas","extras","facturas","recetas"])S[k]={};$("estado").textContent="Entra con tu usuario";ver(false);return}
+    db=firebase.database();ver(true);$("estado").textContent="Conectando…";
+    REF("usuarios/"+u.uid).once("value").then(s=>{const x=s.val()||{};if(x.nombre&&!$("resp").value.trim()){$("resp").value=x.nombre;ls("inv-resp",x.nombre)}if(AREAS[x.area]){S.area=x.area;pintarLista();pintar()}},()=>{});
+    escuchar()})}
+const DOM="ricopanchile.cl",credencial=(u,k)=>u.includes("@")?[u,k]:[u.toLowerCase()+"@"+DOM,"Ricopan-"+k];
+$("lentrar").onclick=()=>{const u=$("lusuario").value.trim(),k=$("lclave").value.trim();if(!u||!k){$("lmsg").textContent="Escribe tu usuario y tu clave.";return}
+  $("lmsg").textContent="Entrando…";const[c,p]=credencial(u,k);firebase.auth().signInWithEmailAndPassword(c,p).then(()=>{$("lclave").value="";$("lmsg").textContent=""},
+    e=>{const k2=e?.code||"";$("lmsg").textContent=/too-many/.test(k2)?"Demasiados intentos: espera unos minutos.":/network/.test(k2)?"Sin internet: intenta de nuevo.":"Usuario o clave incorrectos."})};
+$("lclave").onkeydown=e=>{if(e.key==="Enter")$("lentrar").click()};
+$("salir").onclick=()=>firebase.auth().signOut();
+pintarLista();pintar();conectar();
+}
+</script></body></html>
