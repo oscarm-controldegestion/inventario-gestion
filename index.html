@@ -308,9 +308,9 @@ function conectar(){if(!self.firebase){ver(true);return enLocal("Sin internet: s
       if(PERFIL.nombre&&!$("resp").value.trim()){$("resp").value=PERFIL.nombre;ls("inv-resp",PERFIL.nombre)}if(AREAS[PERFIL.area]){S.area=PERFIL.area;$("far").value=PERFIL.area}
       $("estado").textContent=NOMBRE+" · conectando…";pintarLista();pintar();escuchar()})
     .catch(e=>{$("estado").textContent=/permission/i.test((e?.code||"")+(e?.message||""))?"Tu usuario no tiene acceso: pídeselo a Oscar":"Sin conexión con los datos"})})}
-const DOM="ricopanchile.cl",credencial=(u,k)=>u.includes("@")?[u,k]:[u.toLowerCase()+"@"+DOM,"Ricopan-"+k];
-$("lentrar").onclick=()=>{const u=$("lusuario").value.trim(),k=$("lclave").value.trim();if(!u||!k){$("lmsg").textContent="Escribe tu usuario y tu clave.";return}
-  $("lmsg").textContent="Entrando…";const[c,p]=credencial(u,k);firebase.auth().signInWithEmailAndPassword(c,p).then(()=>{$("lclave").value="";$("lmsg").textContent=""},
+const DOM="ricopanchile.cl",SINCLAVE=["miaprueba"],credencial=(u,k)=>u.includes("@")?[u,k]:[u.toLowerCase()+"@"+DOM,"Ricopan-"+k];
+$("lentrar").onclick=()=>{const u=$("lusuario").value.trim(),k=$("lclave").value.trim();const libre=SINCLAVE.includes(u.toLowerCase());if(!u||(!k&&!libre)){$("lmsg").textContent="Escribe tu usuario y tu clave.";return}
+  $("lmsg").textContent="Entrando…";const[c,p]=credencial(u,libre?"":k);firebase.auth().signInWithEmailAndPassword(c,p).then(()=>{$("lclave").value="";$("lmsg").textContent=""},
     e=>{const k2=e?.code||"";$("lmsg").textContent=/too-many/.test(k2)?"Demasiados intentos: espera unos minutos.":/network/.test(k2)?"Sin internet: intenta de nuevo.":"Usuario o clave incorrectos."})};
 $("lclave").onkeydown=e=>{if(e.key==="Enter")$("lentrar").click()};
 $("salir").onclick=()=>firebase.auth().signOut();
