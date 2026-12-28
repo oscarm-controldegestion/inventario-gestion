@@ -20,7 +20,7 @@ input,select,button{font:inherit;color:inherit;min-height:44px;border-radius:8px
 button{cursor:pointer;font-weight:700;width:auto}
 :focus-visible{outline:3px solid var(--crust);outline-offset:2px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.g .a{grid-column:1/-1}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.seg.pg{grid-template-columns:1fr 1fr}.seg.pt{grid-template-columns:1fr 1fr;margin-bottom:10px}.seg.pt button{padding:10px 4px;font-weight:700}.est.ped-pendiente,.est.dev-enviada{background:light-dark(#fdf0d5,#4a3a14)}.est.ped-enviado,.est.dev-recibida{background:light-dark(#dcefd8,#1f3a26)}.est.ped-anulado{background:light-dark(#eeeeee,#333333)}.fa .wa{grid-column:1/-1;justify-self:start;font-size:14px;padding:6px 12px}.bt2{display:flex;gap:8px;justify-content:flex-end}.slot{display:inline-block;border-radius:999px;padding:1px 9px;margin:2px 4px 2px 0;font-size:13px;background:var(--paper)}.slot.ok{background:light-dark(#dcefd8,#1f3a26)}.slot.falta{background:light-dark(#f6d5d1,#4a2420)}#vhoy{margin-top:8px}#vhoy figure{margin:0;text-align:center;font-size:12px}#pvit .av{margin-bottom:10px}.bt2 button{padding:8px 16px}.fa .dat .r{border-bottom:1px dashed var(--line);padding-block:6px}.seg.pg button{padding:10px 4px}.fa small.pg{font-weight:700}.fa small.pg.pagada{color:light-dark(#1f7a3a,#8fd19e)}.fa small.pg.pendiente{color:light-dark(#a33a1a,#f0a58f)}.seg.t{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}.seg.t button{font-size:14px;padding:6px 2px}@media(max-width:430px){.seg.t{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.seg.pg{grid-template-columns:1fr 1fr}.seg.pt{grid-template-columns:1fr 1fr;margin-bottom:10px}.seg.pt button{padding:10px 4px;font-weight:700}.est.ped-pendiente,.est.dev-enviada{background:light-dark(#fdf0d5,#4a3a14)}.est.ped-enviado,.est.dev-recibida{background:light-dark(#dcefd8,#1f3a26)}.est.ped-anulado{background:light-dark(#eeeeee,#333333)}.fa .wa{grid-column:1/-1;justify-self:start;font-size:14px;padding:6px 12px}.bt2{display:flex;gap:8px;justify-content:flex-end}#pvit .av{margin-bottom:10px}#vbox{margin-bottom:6px}.bt2 button{padding:8px 16px}.fa .dat .r{border-bottom:1px dashed var(--line);padding-block:6px}.seg.pg button{padding:10px 4px}.fa small.pg{font-weight:700}.fa small.pg.pagada{color:light-dark(#1f7a3a,#8fd19e)}.fa small.pg.pendiente{color:light-dark(#a33a1a,#f0a58f)}.seg.t{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}.seg.t button{font-size:14px;padding:6px 2px}@media(max-width:430px){.seg.t{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;border-bottom:1px solid var(--line);padding-block:10px}.fa small{display:block;color:var(--mut);font-size:14px}
 .est{align-self:start;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--soft);white-space:nowrap}.est.cargada{background:light-dark(#dcefd8,#1f3a26)}.est.duda{background:light-dark(#f6d5d1,#4a2420)}
 .est.leida{background:light-dark(#e3ecf7,#1f2a3a)}.dat{grid-column:1/-1}.dat table{width:100%;border-collapse:collapse;font-size:14px;margin-block:4px}.dat td{border-bottom:1px solid var(--line);padding:3px 4px;vertical-align:top}.dat td+td{text-align:right;white-space:nowrap}
@@ -65,7 +65,7 @@ header .w{display:flex;justify-content:space-between;align-items:center;gap:8px}
 <div id="dlista"></div>
 <div class="g"><div><label for="dmo">Motivo</label><select id="dmo"><option value="">Elige el motivo</option><option>No se vendió</option><option>Vencido</option><option>Dañado</option><option>Otro</option></select></div><div><label for="dno">Nota (opcional)</label><input id="dno"></div><div class="a"><button class="p" id="dbt" style="width:100%">Registrar devolución</button></div></div>
 <h2>Devoluciones de este día <span id="dtot"></span></h2><div id="ddev"></div></section>
-<section id="env" hidden><p class="nota">Pedidos de los locales. Revisa lo que realmente mandas y toca ENVIAR: esa noche queda como venta a la cuenta corriente del local en Fudo.</p><div class="av" id="vbox"><b>Foto de la vitrina</b> <span id="vslots"></span><div class="g"><div class="a"><label for="vfo">Saca la foto de la vitrina</label><input id="vfo" type="file" accept="image/*" capture="environment"></div><div class="a"><button class="p" id="vbt" style="width:100%">Subir foto de la vitrina</button></div><div class="a"><button id="vwa" style="width:100%" hidden>Mandar la foto al grupo de WhatsApp</button></div></div><div class="th" id="vhoy"></div></div>
+<section id="env" hidden><p class="nota">Pedidos de los locales. Revisa lo que realmente mandas y toca ENVIAR: esa noche queda como venta a la cuenta corriente del local en Fudo.</p><div class="av" id="vbox"></div>
 <h2>Por enviar <span id="etot"></span></h2><div id="epend"></div>
 <h2>Secos para producir</h2><div id="eprod"></div>
 <h2>Devoluciones por recibir <span id="drtot"></span></h2><div id="edev"></div>
@@ -100,7 +100,7 @@ const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Stri
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const nf=n=>(Math.round(n*100)/100).toLocaleString("es-CL"),pl=n=>(n<0?"-$":"$")+Math.abs(Math.round(n)).toLocaleString("es-CL"),fl=f=>f.split("-").reverse().join("/");
 const TIPO={entra:"Entró",merma:"Merma",interno:"Consumo interno",local:"A otro local"};
-const S={tab:"hoy",area:"vitrina",fecha:iso(new Date()),conteos:{},movs:{},ventas:{},extras:{},facturas:{},recetas:{},pedidos:{},devol:{},vitrina:{}};
+const S={tab:"hoy",area:"vitrina",fecha:iso(new Date()),conteos:{},movs:{},ventas:{},extras:{},facturas:{},recetas:{},pedidos:{},devol:{}};
 let db=null,listo=false,LOCAL=null,NOMBRE="",PERFIL={};const BASE="inventario_diario",REF=p=>db.ref(BASE+"/locales/"+LOCAL+"/"+p);
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const aviso=t=>{$("msg").textContent=t;clearTimeout(aviso.k);aviso.k=setTimeout(()=>$("msg").textContent="",7000)};
@@ -290,26 +290,11 @@ $("ptipo").onclick=e=>{const b=e.target.closest("button[data-pt]");if(b){PDT=b.d
 $("dtipo").onclick=e=>{const b=e.target.closest("button[data-pt]");if(b){DVT=b.dataset.pt;pintarDev(true)}};
 $("pbus").oninput=()=>pdFiltrar("plista","pbus");$("dbus").oninput=()=>pdFiltrar("dlista","dbus");
 pdCant("plista",()=>PDB[PDT],()=>{$("pres").textContent=pdBorrador()});pdCant("dlista",()=>DVB[DVT],()=>{});
-/* 28/12/2026 · Fotos de la vitrina de la pastelería (7:00, 12:00, 14:00 y 17:00) para que los locales vean antes de pedir pasteles; tipos por local (Gabriel González: solo secos) */
-var VFOTO=null;
+/* 28/12/2026 · Tipos por local (Gabriel González: solo secos) y recordatorio de las fotos de la vitrina, que van por el grupo de WhatsApp (no se guardan en la app) */
 function pdTipos(){return((PDCFG||{}).solo||{})[PERFIL.sucursal]||["pasteles","secos"]}
-function pdHoras(){return(PDCFG||{}).fotos_vitrina||["07:00","12:00","14:00","17:00"]}
-const pdMin=h=>{const[a,b]=String(h||"0:0").split(":");return(+a||0)*60+(+b||0)};
-function vitrinaHoy(){const hoy=iso(new Date());return Object.entries(S.vitrina).filter(([,x])=>x.fecha===hoy).sort((a,b)=>(b[1].hora||"").localeCompare(a[1].hora||""))}
-function pdSlots(){const l=vitrinaHoy().map(([,x])=>pdMin(x.hora)),hs=pdHoras(),H=hs.map(pdMin),ah=pdMin(hm());
-  return hs.map((h,k)=>{const ini=H[k]-30,fin=k+1<H.length?H[k+1]-30:24*60,ok=l.some(m=>m>=ini&&m<fin),fa=!ok&&ah>=H[k];return`<span class="slot${ok?" ok":fa?" falta":""}">${esc(h)}${ok?" ✓":fa?" falta":""}</span>`}).join("")}
-function pintarVitrinaEnv(){$("vslots").innerHTML=pdSlots();$("vhoy").innerHTML=vitrinaHoy().map(([,x])=>`<figure><img data-foto="${esc(x.foto)}" alt="Vitrina a las ${esc(x.hora)}"><figcaption>${esc(x.hora)}</figcaption></figure>`).join("");cargarFotos($("vhoy"))}
-function pintarVitrinaLocal(){const box=$("pvit");if(PDT!=="pasteles"){box.innerHTML="";return}const l=vitrinaHoy();
-  box.innerHTML=l.length?`<div class="av"><b>Vitrina de la pastelería · foto de las ${esc(l[0][1].hora)}</b><div class="th"><img class="big" data-foto="${esc(l[0][1].foto)}" alt="Vitrina de la pastelería a las ${esc(l[0][1].hora)}"></div>${l.length>1?`<small>Fotos anteriores de hoy: ${l.slice(1).map(([,x])=>esc(x.hora)).join(", ")}</small>`:""}</div>`:`<div class="av">Todavía no hay foto de la vitrina hoy. Se sacan a las ${esc(pdHoras().join(", "))}.</div>`;cargarFotos(box)}
-$("pvit").onclick=e=>{if(e.target.tagName==="IMG")e.target.classList.toggle("big")};
-$("vhoy").onclick=e=>{if(e.target.tagName==="IMG")e.target.classList.toggle("big")};
-$("vbt").onclick=async()=>{if(!puede())return;const f=$("vfo").files[0];if(!f){aviso("Primero saca la foto de la vitrina.");return}if(!db){aviso("Sin conexión con los datos: la foto no se puede subir ahora.");return}
-  const b=$("vbt");b.disabled=true;b.textContent="Subiendo foto…";
-  try{const bl=await comprimir(f),id=await subirFoto(bl),ahora=new Date();guardar("vitrina",pdId(),{fecha:iso(ahora),hora:hm(),foto:id,resp:$("resp").value.trim()});$("vfo").value="";VFOTO=bl;
-    let pc=false;try{pc=!!(navigator.canShare&&navigator.canShare({files:[new File([bl],"vitrina.jpg",{type:"image/jpeg"})]}))}catch(e){}$("vwa").hidden=!pc;aviso("Foto de la vitrina subida: los locales ya la ven.")}
-  catch(e){aviso(e?.code==="pesada"?"La foto es muy pesada: sácala de nuevo.":e?.code==="formato"?"Este teléfono no pudo abrir la foto: sácala de nuevo.":"No se pudo subir la foto ("+(e?.code||e?.message||"error")+"). Revisa el internet e intenta de nuevo.")}
-  finally{b.disabled=false;b.textContent="Subir foto de la vitrina"}};
-$("vwa").onclick=()=>{if(!VFOTO)return;navigator.share({files:[new File([VFOTO],"vitrina.jpg",{type:"image/jpeg"})],text:"Vitrina de la pastelería "+hm()}).catch(()=>{})};
+function pdHoras(){const h=(PDCFG||{}).fotos_vitrina||["07:00","12:00","14:00","17:00"];return h.slice(0,-1).join(", ")+(h.length>1?" y ":"")+h[h.length-1]}
+function pintarVitrinaEnv(){$("vbox").innerHTML="<b>Foto de la vitrina:</b> mándala al grupo de WhatsApp de pedidos internos a las "+esc(pdHoras())+"."}
+function pintarVitrinaLocal(){$("pvit").innerHTML=PDT==="pasteles"?'<div class="av">Antes de pedir pasteles, mira la última foto de la vitrina en el grupo de WhatsApp de pedidos internos (se mandan a las '+esc(pdHoras())+").</div>":""}
 $("pped").onclick=e=>{const b=e.target.closest("button[data-wa]");if(b){const x=S.pedidos[b.dataset.wa];if(x)pdCompartir(pdTexto(x))}};
 $("pbt").onclick=()=>{if(!puede())return;const it=PDB[PDT];if(!Object.keys(it).length){aviso("Elige al menos un producto y su cantidad.");return}
   if(!db){aviso("Sin conexión con los datos: el pedido no se puede enviar ahora.");return}
@@ -421,7 +406,7 @@ const FB={apiKey:"AIzaSyBs2LUVSVSWBwuzet8hqAhM4PUOatmDjIo",authDomain:"larusia-a
 const PRUEBA=location.hostname==="localhost"||location.hostname==="127.0.0.1";
 let oyentes=[];
 function ver(dentro){$("login").hidden=dentro;$("app").hidden=!dentro;$("pie").hidden=!dentro;$("salir").hidden=!dentro||!db}
-function escuchar(){const falta=new Set(["conteos","movs","ventas","extras","facturas","recetas","pedidos","devol","vitrina"]),t=setTimeout(()=>{if(!listo)$("estado").textContent="Sigue conectando… revisa el internet"},10000);
+function escuchar(){const falta=new Set(["conteos","movs","ventas","extras","facturas","recetas","pedidos","devol"]),t=setTimeout(()=>{if(!listo)$("estado").textContent="Sigue conectando… revisa el internet"},10000);
   for(const c of[...falta]){const r=REF(c);oyentes.push(r);r.on("value",s=>{const o=s.val()||{};if(c==="conteos")for(const k in contar.p||{})o[k]={...(o[k]||S.conteos[k]),q:{...(o[k]?.q||{}),...contar.p[k].q}};S[c]=o;
       if(falta.delete(c)&&!falta.size){clearTimeout(t);listo=true;$("estado").textContent=NOMBRE+" · Conectado";pintarLista()}else if(listo&&c==="extras")pintarLista();pintar()},
     e=>{clearTimeout(t);$("estado").textContent=e?.code==="PERMISSION_DENIED"?"Tu usuario no tiene acceso: pídeselo a Oscar":"Sin conexión con los datos"})}
@@ -430,7 +415,7 @@ function conectar(){if(!self.firebase){ver(true);return enLocal("Sin internet: s
   firebase.initializeApp(FB);const au=firebase.auth();
   if(PRUEBA){au.useEmulator("http://127.0.0.1:9099");firebase.database().useEmulator("127.0.0.1",9000)}
   au.onAuthStateChanged(u=>{for(const r of oyentes)r.off();oyentes=[];listo=false;
-    if(!u){db=null;LOCAL=null;NOMBRE="";PERFIL={};aplicarCatalogo({});S.tab="hoy";for(const k of["hlista","hres","flista","rlista","lista","mlista","clista","kpi","cav"])$(k).innerHTML="";for(const k of["conteos","movs","ventas","extras","facturas","recetas","pedidos","devol","vitrina"])S[k]={};$("estado").textContent="Entra con tu usuario";ver(false);return}
+    if(!u){db=null;LOCAL=null;NOMBRE="";PERFIL={};aplicarCatalogo({});S.tab="hoy";for(const k of["hlista","hres","flista","rlista","lista","mlista","clista","kpi","cav"])$(k).innerHTML="";for(const k of["conteos","movs","ventas","extras","facturas","recetas","pedidos","devol"])S[k]={};$("estado").textContent="Entra con tu usuario";ver(false);return}
     db=firebase.database();ver(true);$("estado").textContent="Conectando…";
     db.ref(BASE+"/usuarios/"+u.uid).once("value").then(s=>{const x=s.val()||{};if(!x.activo||!x.local){$("estado").textContent="Tu usuario no tiene un local asignado: pídeselo a Oscar";return null}
       PERFIL=x;LOCAL=x.local;return Promise.all([REF("info").once("value"),REF("catalogo/json").once("value")])})
